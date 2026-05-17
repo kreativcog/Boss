@@ -1,0 +1,1884 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BOSS by Aayamik.ai — Brief to Billing OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root{
+  --paper:#F2EDE3;
+  --paper-2:#E9E2D4;
+  --ink:#100F0D;
+  --ink-2:#26231E;
+  --muted:#6B655A;
+  --line:#D8D1C2;
+  --accent:#C9531C;
+  --accent-2:#1F3B2E;
+  --gold:#A78448;
+  --warn:#B6451C;
+  --ok:#3B6B3A;
+  --sans:'Geist', system-ui, -apple-system, Segoe UI, sans-serif;
+  --mono:'JetBrains Mono', ui-monospace, monospace;
+  --rad:14px;
+  --rad-sm:8px;
+  --grain: radial-gradient(rgba(0,0,0,0.025) 1px, transparent 1px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:17px;
+  line-height:1.6;
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow:hidden;
+  letter-spacing:-0.005em;
+}
+
+/* film-grain overlay */
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  background-image: var(--grain);
+  background-size: 3px 3px;
+  pointer-events:none;
+  z-index:9999;
+  opacity:.45;
+  mix-blend-mode:multiply;
+}
+
+/* ---------- Scroll snap container ---------- */
+.deck{
+  height:100vh;
+  overflow-y:scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+}
+.deck::-webkit-scrollbar{display:none}
+
+section.slide{
+  min-height:100vh;
+  scroll-snap-align:start;
+  scroll-snap-stop: always;
+  padding: 72px 6vw 56px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border-bottom: 1px dashed var(--line);
+}
+section.slide.dark{ background:var(--ink); color:#F4EFE3; border-bottom-color:#2a2622; }
+section.slide.dark .muted{ color:#a89e8a }
+section.slide.dark .line, section.slide.dark hr{ border-color:#2e2924 }
+
+.slide-inner{ width:min(1220px, 100%); margin:0 auto; width:100%; }
+
+/* ---------- Typography ---------- */
+h1,h2,h3,h4{ font-family:var(--sans); line-height:1.02; }
+h1{ font-size: clamp(56px, 8vw, 132px); font-weight:800; letter-spacing:-0.045em; }
+h2{ font-size: clamp(36px, 4.8vw, 72px); font-weight:800; letter-spacing:-0.038em; line-height:1.02;}
+h3{ font-size: clamp(22px, 2.2vw, 30px); font-weight:700; letter-spacing:-0.022em; line-height:1.1; }
+h4{ font-size: 18px; font-weight:700; letter-spacing:-0.012em; line-height:1.2; }
+
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:inline-flex; align-items:center; gap:10px;
+  margin-bottom:20px;
+}
+.eyebrow::before{ content:""; width:24px; height:1px; background:var(--accent); display:inline-block; }
+.muted{ color:var(--muted); }
+.mono{ font-family:var(--mono); }
+
+p.lead{ font-size: clamp(18px, 1.4vw, 22px); max-width: 70ch; }
+p{ max-width: 70ch; }
+
+a{ color:inherit; }
+
+/* ---------- Reveal anim ---------- */
+.reveal{ opacity:0; transform:translateY(22px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+.reveal.in{ opacity:1; transform:none; }
+.reveal.d1{ transition-delay:.08s }
+.reveal.d2{ transition-delay:.16s }
+.reveal.d3{ transition-delay:.24s }
+.reveal.d4{ transition-delay:.32s }
+.reveal.d5{ transition-delay:.40s }
+.reveal.d6{ transition-delay:.48s }
+.reveal.d7{ transition-delay:.56s }
+.reveal.d8{ transition-delay:.64s }
+
+/* underline draw */
+.uline{ position:relative; display:inline; background-image: linear-gradient(var(--accent),var(--accent)); background-repeat:no-repeat; background-size:0% 10px; background-position:0 92%; transition: background-size 1.1s cubic-bezier(.2,.7,.2,1) .3s; padding-bottom:2px;}
+.in .uline{ background-size:100% 10px; }
+
+/* accent highlight (replaces italic emphasis) */
+.hi{ color:var(--accent); }
+.dark .hi{ color:var(--accent); }
+.hi-bg{ background: rgba(201,83,28,0.10); padding: 0 6px; border-radius: 4px; }
+
+/* ---------- HUD ---------- */
+.hud{
+  position:fixed;
+  top:0; left:0; right:0;
+  height:54px; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 0 24px;
+  pointer-events:none;
+  mix-blend-mode:difference;
+  color:#F2EDE3;
+}
+.hud .brand{ font-family:var(--sans); font-weight:700; font-size:17px; letter-spacing:-0.02em; }
+.hud .brand b{ font-weight:800;}
+.hud .meta{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.16em; text-transform:uppercase; opacity:.85; font-weight:500;}
+.progress-track{
+  position:fixed; top:0; left:0; right:0; height:2px; z-index:60; background:transparent;
+}
+.progress-bar{ height:100%; width:0%; background:var(--accent); transition: width .3s ease; }
+
+.nav-dots{
+  position:fixed; right:18px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:8px; z-index:55;
+}
+.nav-dots button{
+  width:8px; height:8px; border-radius:50%; border:1px solid rgba(0,0,0,.35); background:transparent; cursor:pointer; padding:0;
+  transition: all .25s ease;
+  mix-blend-mode:difference;
+  filter:invert(1);
+}
+.nav-dots button.active{ background:var(--accent); border-color:var(--accent); transform:scale(1.4); }
+.nav-dots button:hover{ background:var(--accent); }
+
+.slide-num{
+  position:absolute; bottom:24px; left:6vw;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:0.2em; color:var(--muted); font-weight:500;
+}
+.slide-tag{
+  position:absolute; bottom:24px; right:6vw;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:0.2em; color:var(--muted); font-weight:500;
+}
+
+.hint{
+  position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; font-weight:500;
+  color:var(--muted); z-index:51; pointer-events:none;
+  display:flex; gap:14px; align-items:center;
+  mix-blend-mode:difference; filter:invert(1);
+}
+.hint .key{ border:1px solid var(--line); padding:3px 7px; border-radius:4px;}
+.hint.fade{ animation: fadeHint 6s ease forwards;}
+@keyframes fadeHint{ 0%,60%{opacity:1} 100%{opacity:0} }
+
+/* ---------- Cover slide ---------- */
+.cover{
+  background:
+    radial-gradient(900px 700px at 80% 15%, rgba(201,83,28,0.12), transparent 70%),
+    radial-gradient(700px 500px at 10% 90%, rgba(31,59,46,0.10), transparent 70%),
+    var(--paper);
+}
+.cover .stamp{
+  position:absolute; top:90px; right:6vw;
+  border:1.5px solid var(--ink);
+  padding: 10px 14px;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:0.2em; text-transform:uppercase; font-weight:600;
+  transform: rotate(2deg);
+}
+.cover .stamp span{ color:var(--accent);}
+.cover h1{ margin-top:14px; }
+.cover h1 .sub{
+  display:block;
+  font-size: clamp(20px, 1.9vw, 30px);
+  font-weight:500;
+  letter-spacing:-0.018em;
+  color:var(--accent);
+  margin-top: 14px;
+}
+.cover .strap{
+  display:flex; gap:32px; margin-top: 30px; font-family:var(--mono); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:500;
+  flex-wrap:wrap;
+}
+.cover .footrow{
+  position:absolute; bottom:24px; left:6vw; right:6vw;
+  display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;
+}
+.cover .footrow .col{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:500;}
+.cover .footrow .col b{ color:var(--ink); display:block; margin-top:6px; font-family:var(--sans); font-weight:700; font-size:15px; letter-spacing:-0.01em;}
+.cover .tag-line{
+  margin-top:30px;
+  font-weight:500;
+  font-size: clamp(20px, 2vw, 30px);
+  color:var(--ink-2);
+  max-width: 28ch;
+  line-height:1.25;
+  letter-spacing:-0.022em;
+}
+.cover .tag-line b{ color:var(--accent); font-weight:700;}
+/* ---------- Big quote slide ---------- */
+.bigquote{
+  background:var(--ink); color:#F2EDE3;
+  position:relative;
+}
+.bigquote::after{
+  content:"";
+  position:absolute; inset:0;
+  background: radial-gradient(600px 400px at 15% 30%, rgba(201,83,28,0.25), transparent 60%);
+  pointer-events:none;
+}
+.bigquote .q{
+  font-family:var(--sans);
+  font-weight:800;
+  font-size: clamp(40px, 5.6vw, 86px);
+  line-height:1.02; letter-spacing:-0.04em;
+  max-width: 22ch;
+}
+.bigquote .q .hi{ color:var(--accent);}
+.bigquote .answers{
+  margin-top:48px;
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:1px;
+  background: rgba(255,255,255,0.08);
+  border-top:1px solid rgba(255,255,255,0.08);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.bigquote .answers > div{
+  background:var(--ink);
+  padding: 22px 20px;
+}
+.bigquote .answers h4{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; font-weight:600;
+}
+.bigquote .answers p{ font-size:14.5px; color:#d4cdbd; max-width:none; line-height:1.55; }
+
+/* ---------- Generic util ---------- */
+.grid{ display:grid; gap:24px; }
+.g2{ grid-template-columns: 1fr 1fr;}
+.g3{ grid-template-columns: repeat(3, 1fr);}
+.g4{ grid-template-columns: repeat(4, 1fr);}
+@media (max-width: 900px){
+  .g2,.g3,.g4{ grid-template-columns:1fr; }
+}
+
+.divider{ height:1px; background:var(--line); margin: 24px 0;}
+.dark .divider{ background:#2e2924;}
+
+.card{
+  border:1px solid var(--line);
+  border-radius: var(--rad);
+  padding: 22px;
+  background: rgba(255,255,255,0.4);
+  transition: transform .4s ease, box-shadow .4s ease, border-color .4s ease;
+}
+.card:hover{ transform: translateY(-3px); box-shadow: 0 14px 30px -22px rgba(0,0,0,.35); border-color:var(--ink);}
+.dark .card{ background:rgba(255,255,255,0.02); border-color:#2e2924;}
+.dark .card:hover{ border-color:#5a5147;}
+
+/* tag */
+.tag{
+  display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  padding:4px 8px; border-radius:4px; border:1px solid var(--line);
+  color:var(--muted); font-weight:600;
+}
+.tag.hot{ color:white; background:var(--accent); border-color:var(--accent);}
+.tag.high{ color:white; background:var(--accent-2); border-color:var(--accent-2);}
+.tag.med{ color:var(--ink); background:var(--gold); border-color:var(--gold);}
+.tag.late{ color:var(--muted); background:transparent;}
+.tag.win{ color:white; background:var(--ok); border-color:var(--ok);}
+
+/* table */
+table{
+  width:100%; border-collapse:collapse;
+  font-size:14.5px;
+}
+th, td{ text-align:left; padding:14px 14px; vertical-align:top; border-bottom:1px solid var(--line); line-height:1.5;}
+th{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600;
+  border-bottom: 1.5px solid var(--ink);
+}
+tr.row-anim td{ position:relative; }
+tr.row-anim{ transform: translateX(-10px); opacity:0; transition: all .55s cubic-bezier(.2,.7,.2,1);}
+.in tr.row-anim{ transform:none; opacity:1; }
+.in tr.row-anim:nth-child(1){ transition-delay:.05s }
+.in tr.row-anim:nth-child(2){ transition-delay:.10s }
+.in tr.row-anim:nth-child(3){ transition-delay:.15s }
+.in tr.row-anim:nth-child(4){ transition-delay:.20s }
+.in tr.row-anim:nth-child(5){ transition-delay:.25s }
+.in tr.row-anim:nth-child(6){ transition-delay:.30s }
+.in tr.row-anim:nth-child(7){ transition-delay:.35s }
+.in tr.row-anim:nth-child(8){ transition-delay:.40s }
+.in tr.row-anim:nth-child(9){ transition-delay:.45s }
+.in tr.row-anim:nth-child(10){ transition-delay:.50s }
+.in tr.row-anim:nth-child(n+11){ transition-delay:.55s }
+
+.dark th{ border-bottom-color:#a89e8a;}
+.dark th, .dark td{ border-bottom-color:#2e2924; color:#dfd9cc;}
+.dark th{ color:#9c9486;}
+
+.td-name{ font-weight:700; font-size:15.5px; letter-spacing:-0.012em; color:var(--ink);}
+.dark .td-name{ color:#F2EDE3;}
+
+/* Section header layout */
+.shead{
+  display:grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items:end;
+  margin-bottom: 44px;
+}
+@media (max-width: 900px){ .shead{ grid-template-columns:1fr;} }
+.shead .right{ color:var(--muted); font-size:15.5px; max-width:50ch; line-height:1.65;}
+.dark .shead .right{ color:#a89e8a;}
+
+/* ---------- Workflow flow chart ---------- */
+.wf-wrap{
+  margin-top: 28px;
+  border:1px solid var(--line); border-radius: var(--rad);
+  padding: 28px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.2));
+  position:relative;
+}
+.wf-rail{
+  display:grid; grid-template-columns: repeat(17, 1fr); gap:6px;
+  position:relative;
+}
+.wf-step{
+  position:relative;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius: 6px;
+  padding:10px 8px 12px;
+  min-height: 88px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  transition: all .4s ease;
+  cursor:pointer;
+}
+.wf-step .n{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:var(--muted); font-weight:600;
+}
+.wf-step .t{
+  font-size:13px; line-height:1.2; margin-top:6px; font-weight:600; letter-spacing:-0.012em;
+}
+.wf-step:hover{ background:var(--accent); color:white; border-color:var(--accent); transform: translateY(-3px);}
+.wf-step:hover .n{ color:white; opacity:.85;}
+.wf-step.active{ background:var(--ink); color:white; border-color:var(--ink);}
+.wf-step.active .n{ color:rgba(255,255,255,.7); }
+.wf-detail{
+  margin-top: 22px;
+  display:grid; grid-template-columns: 0.9fr 2fr 1.5fr; gap: 28px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--line);
+  min-height: 110px;
+}
+.wf-detail h4{ font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; font-weight:600;}
+.wf-detail .num{
+  font-size:90px; line-height:.9; color:var(--accent); letter-spacing:-0.06em; font-weight:800;
+}
+.wf-detail .ttl{ font-size:26px; line-height:1.08; font-weight:800; letter-spacing:-0.028em;}
+.wf-detail .work{ font-size:15px; color:var(--ink-2); line-height:1.55;}
+.wf-detail .out{
+  display:inline-block; font-family:var(--mono); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600;
+  padding: 6px 10px; border:1px dashed var(--ink); border-radius:4px; margin-top:6px;
+}
+.wf-progress{ height:2px; width:100%; background:var(--paper-2); margin-top:16px; border-radius:2px; overflow:hidden;}
+.wf-progress span{ display:block; height:100%; background:var(--accent); width:0%; transition: width .4s ease;}
+
+@media (max-width: 900px){
+  .wf-rail{ grid-template-columns: repeat(4, 1fr);}
+  .wf-detail{ grid-template-columns: 1fr;}
+}
+
+/* ---------- Module priority slide ---------- */
+.modules{
+  display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+}
+@media (max-width: 900px){.modules{ grid-template-columns:1fr;}}
+.mod{
+  border:1px solid var(--line);
+  border-radius: var(--rad);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+  background: rgba(255,255,255,0.4);
+  transition: all .4s ease;
+}
+.mod .bar{
+  position:absolute; left:0; top:0; height:100%; width:4px;
+}
+.mod.p-highest .bar{ background:var(--accent);}
+.mod.p-high .bar{ background:var(--accent-2);}
+.mod.p-medium .bar{ background:var(--gold);}
+.mod.p-late .bar{ background:var(--muted);}
+.mod h4{ font-size:23px; font-weight:800; letter-spacing:-0.024em; }
+.mod p{ font-size:14px; color:var(--muted); margin-top:8px; line-height:1.55;}
+.mod .priority{ float:right; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; font-weight:600;}
+.mod.p-highest .priority{ color:var(--accent);}
+.mod.p-high .priority{ color:var(--accent-2);}
+.mod.p-medium .priority{ color:var(--gold);}
+.mod.p-late .priority{ color:var(--muted);}
+.mod:hover{ transform:translateY(-3px); border-color:var(--ink);}
+
+/* ---------- Investor scorecards ---------- */
+.scores{
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+}
+@media (max-width: 900px){.scores{ grid-template-columns:1fr 1fr;}}
+.score{
+  border:1px solid var(--line); border-radius: var(--rad); padding:20px; background: rgba(255,255,255,0.4);
+  position:relative;
+}
+.dark .score{ background:rgba(255,255,255,0.02); border-color:#2e2924;}
+.score .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+.score .val{ font-size:30px; margin-top:10px; line-height:1.05; font-weight:800; letter-spacing:-0.028em;}
+.score .val.s-strong{ color:var(--ok);}
+.score .val.s-medium{ color:var(--gold);}
+.score .val.s-high{ color:var(--accent);}
+.score .val.s-cond{ color:var(--accent);}
+.score .com{ font-size:13.5px; color:var(--muted); margin-top:10px; line-height:1.55; }
+.score .meter{
+  margin-top:14px; height:4px; background:var(--paper-2); border-radius:4px; overflow:hidden;
+}
+.score .meter span{ display:block; height:100%; width:0%; transition: width 1.2s cubic-bezier(.2,.7,.2,1) .3s; }
+.in .score .meter span{ width: var(--w, 60%);}
+.score .meter span.strong{ background:var(--ok);}
+.score .meter span.medium{ background:var(--gold);}
+.score .meter span.high{ background:var(--accent);}
+.dark .score .meter{ background:#2a2622;}
+
+/* ---------- Risk grid (dark slide) ---------- */
+.risks{ display:grid; grid-template-columns: 1fr 1fr; gap: 1px; background:#2e2924; border:1px solid #2e2924; border-radius:var(--rad); overflow:hidden;}
+.risks .r{ background:var(--ink); padding:20px;}
+.risks h4{ font-size:21px; font-weight:800; color:#F2EDE3; letter-spacing:-0.022em;}
+.risks p{ font-size:14px; color:#a89e8a; margin-top:8px; line-height:1.55;}
+.risks p em{ font-style:normal; color:#F2EDE3; font-weight:600;}
+.risks .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; font-weight:600;}
+@media (max-width:900px){.risks{ grid-template-columns:1fr;}}
+
+/* ---------- Data model chain ---------- */
+.chain{
+  display:flex; flex-wrap:wrap; gap:6px; margin-top:18px;
+  align-items:center;
+}
+.chain .node{
+  font-family:var(--mono); font-size:12px; letter-spacing:.04em; font-weight:500;
+  padding:9px 12px; border:1px solid #2e2924; border-radius:6px;
+  background:#1a1814; color:#dfd9cc;
+  transition: all .35s ease;
+}
+.chain .node.key{ background:var(--accent); border-color:var(--accent); color:white; font-weight:700;}
+.chain .arrow{ color:#4d4639; font-family:var(--mono); font-size:14px;}
+.chain .node:hover{ background:var(--accent); border-color:var(--accent); color:white;}
+
+/* ---------- Roadmap ---------- */
+.roadmap{
+  position:relative; margin-top: 24px;
+}
+.roadmap .axis{
+  height:1px; background:var(--line); position:absolute; left:0; right:0; top: 88px;
+}
+.roadmap-inner{
+  display:grid; grid-template-columns: repeat(5, 1fr); gap: 14px; position:relative;
+}
+@media (max-width:900px){.roadmap-inner{grid-template-columns:1fr;}.roadmap .axis{display:none;}}
+.ph{
+  position:relative; padding-top: 96px;
+}
+.ph .dot{
+  position:absolute; left:20px; top:80px; width:18px; height:18px; border-radius:50%;
+  background:var(--paper); border:2px solid var(--ink);
+  transition: all .4s ease;
+}
+.ph.p-current .dot{ background:var(--accent); border-color:var(--accent); box-shadow: 0 0 0 6px rgba(201,83,28,0.18);}
+.ph .num{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600;
+}
+.ph .name{ font-size:24px; margin-top:6px; font-weight:800; letter-spacing:-0.026em;}
+.ph .focus{ font-size:13.5px; color:var(--muted); margin-top:6px; min-height:38px; line-height:1.5;}
+.ph ul{ list-style:none; padding:0; margin-top:14px;}
+.ph li{ font-size:13.5px; color:var(--ink-2); padding:7px 0; border-bottom:1px dashed var(--line); line-height:1.45;}
+.ph li:last-child{ border-bottom:none;}
+
+/* ---------- KV list ---------- */
+.kv{ display:grid; grid-template-columns: max-content 1fr; gap: 12px 24px; }
+.kv dt{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); padding-top:3px; font-weight:600;}
+.kv dd{ font-size:15.5px; line-height:1.55; font-weight:500;}
+.kv dd.big{ font-size:19px; font-weight:700; letter-spacing:-0.018em; color:var(--accent);}
+
+/* ---------- callout box ---------- */
+.callout{
+  border:1px solid var(--accent);
+  background: rgba(201,83,28,0.06);
+  border-radius:var(--rad);
+  padding: 24px;
+  position:relative;
+  margin-top: 26px;
+}
+.callout::before{
+  content:"";
+  position:absolute; left:-1px; top:-1px; bottom:-1px; width:6px; background:var(--accent);
+  border-radius:var(--rad) 0 0 var(--rad);
+}
+.callout h4{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; font-weight:600;
+}
+.callout p{ font-size:18.5px; line-height:1.45; max-width: 72ch; font-weight:500; letter-spacing:-0.014em;}
+.callout p b{ font-weight:800; color:var(--accent);}
+.callout.dark{ background: rgba(201,83,28,0.12); border-color:var(--accent);}
+.callout.dark p{ color:#F2EDE3;}
+
+/* ---------- Tools cards ---------- */
+.tools-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width:900px){.tools-grid{grid-template-columns:1fr;}}
+.tool{
+  border:1px solid var(--line); border-radius: var(--rad); padding:18px 20px;
+  background: rgba(255,255,255,0.45);
+  display:grid; grid-template-rows: auto auto auto; gap: 8px;
+  transition: all .4s ease;
+}
+.tool:hover{ transform:translateY(-3px); border-color:var(--ink);}
+.tool .h{ display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.tool .name{ font-size:21px; font-weight:800; letter-spacing:-0.022em;}
+.tool .cat{ font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600;}
+.tool .usp{ font-size:13.5px; color:var(--ink-2); line-height:1.5;}
+.tool .gap{ font-size:13px; color:var(--accent); border-top:1px dashed var(--line); padding-top:8px; line-height:1.5; font-weight:500;}
+
+/* ---------- Whitespace big diagram ---------- */
+.whitespace{
+  margin-top: 22px;
+  background: var(--ink); color:#F2EDE3;
+  border-radius: var(--rad); padding: 28px;
+  position:relative; overflow:hidden;
+}
+.whitespace .label{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; font-weight:600;
+}
+.whitespace .pipeline{
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:6px;
+}
+.whitespace .node{
+  font-size:17px; padding:10px 14px; font-weight:600; letter-spacing:-0.012em;
+  border:1px solid #3a342c; border-radius:8px; background:#1a1814;
+}
+.whitespace .node.hi{ background:var(--accent); border-color:var(--accent); color:white; font-weight:700;}
+.whitespace .arrow{ color:#5b5446; font-family:var(--mono); font-size:14px;}
+
+/* ---------- AI builder summary ---------- */
+.builder-row{
+  display:grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border:1px solid var(--line); border-radius: var(--rad); overflow:hidden;
+  background: rgba(255,255,255,0.4);
+}
+.builder-row + .builder-row{ margin-top: 8px;}
+.builder-row .cell{ padding: 15px 18px;}
+.builder-row .cell.left{ border-right:1px solid var(--line);}
+.builder-row .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; font-weight:600;}
+.builder-row .lab.use{ color:var(--ok);}
+.builder-row .lab.lim{ color:var(--accent);}
+.builder-row .cell h5{ font-size:17px; font-weight:700; margin-bottom:3px; letter-spacing:-0.014em;}
+.builder-row .cell p{ font-size:13.5px; color:var(--ink-2); line-height:1.5;}
+@media (max-width:900px){.builder-row{ grid-template-columns:1fr;} .builder-row .cell.left{ border-right:none; border-bottom:1px solid var(--line);}}
+
+/* ---------- next-steps ---------- */
+.steps{
+  display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  margin-top: 8px;
+}
+@media (max-width:900px){.steps{grid-template-columns:1fr;}}
+.step{
+  border:1px solid var(--line); border-radius:var(--rad); padding:20px; background:rgba(255,255,255,0.4);
+  transition: all .4s ease;
+}
+.dark .step{ background:rgba(255,255,255,0.02); border-color:#2e2924;}
+.step:hover{ transform:translateY(-3px);}
+.step .n{ font-size:48px; color:var(--accent); line-height:1; font-weight:800; letter-spacing:-0.04em;}
+.step h4{ font-size:19px; margin-top:8px; font-weight:800; letter-spacing:-0.018em;}
+.step p{ font-size:13.5px; color:var(--muted); margin-top:8px; line-height:1.55;}
+.dark .step h4{ color:#F2EDE3;}
+.dark .step p{ color:#a89e8a;}
+
+/* ---------- end / sources ---------- */
+.sources{
+  display:grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px 24px; margin-top:18px;
+}
+@media (max-width:900px){.sources{ grid-template-columns:1fr;}}
+.sources .src{ display:flex; gap:10px; padding: 9px 0; border-bottom:1px dashed #2e2924; font-size:13.5px; color:#cfc8b9; }
+.sources .src .i{ font-family:var(--mono); font-size:11px; color:var(--accent); width:30px; flex-shrink:0; font-weight:600;}
+.sources .src .t{ flex:1;}
+.sources .src .u{ font-family:var(--mono); font-size:11px; color:#8b8270; word-break:break-all; font-weight:500;}
+
+/* ---------- last slide cta ---------- */
+.cta-end{
+  display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap;
+}
+.cta-end .big{
+  font-size: clamp(54px, 6.5vw, 96px); line-height:1; letter-spacing:-0.045em; font-weight:800;
+}
+.cta-end .big .hi{ color:var(--accent);}
+
+/* differentiation pillars */
+.pillars{
+  display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+}
+@media (max-width:900px){.pillars{grid-template-columns:1fr 1fr;}}
+.pillar{
+  border:1px solid var(--line); border-radius: var(--rad); padding:18px;
+  background: rgba(255,255,255,0.4);
+  transition: all .4s ease;
+  position: relative;
+}
+.pillar:hover{ border-color:var(--accent); transform:translateY(-3px);}
+.pillar .num{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600;
+}
+.pillar h4{
+  font-size:19px; margin-top:8px; font-weight:800; letter-spacing:-0.02em; line-height:1.15;
+}
+.pillar p{
+  font-size:13px; color:var(--muted); margin-top:8px; line-height:1.5;
+}
+
+/* avoid-saying chips */
+.avoid-chip{
+  border:1px solid var(--line);
+  padding:14px 16px;
+  border-radius:8px;
+  text-decoration:line-through;
+  color:var(--muted);
+  font-size:18px;
+  font-weight:600;
+  letter-spacing:-0.018em;
+}
+
+/* misc */
+.kicker{ font-family:var(--mono); font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600;}
+.row-flex{ display:flex; gap: 18px; flex-wrap:wrap; align-items:center;}
+
+/* what's solved blocks */
+.solved-grid{
+  display:grid; grid-template-columns: 1fr 1fr; gap: 28px;
+}
+@media (max-width:900px){.solved-grid{grid-template-columns:1fr;}}
+.solved-list .item{ padding: 14px 0; border-bottom: 1px solid var(--line); display:grid; grid-template-columns: max-content 1fr; gap: 16px;}
+.solved-list .item:last-child{ border-bottom:none;}
+.solved-list .item .ic{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--accent); padding-top:3px; font-weight:600;}
+.solved-list .item h5{ font-size:17px; font-weight:700; letter-spacing:-0.014em;}
+.solved-list .item p{ font-size:13.5px; color:var(--muted); margin-top:4px; line-height:1.55;}
+.gap-list .item .ic{ color:var(--accent-2);}
+
+/* small helper */
+.fm{ font-family:var(--mono);}
+
+/* swipe hint mobile */
+@media (max-width:900px){
+  .nav-dots{ display:none;}
+  section.slide{ padding: 72px 6vw 80px;}
+}
+
+/* ---------- Cover metrics ---------- */
+.cover-metrics{ z-index:3; }
+.cover-stat{
+  display:flex; flex-direction:column; align-items:flex-end;
+  padding:12px 16px;
+  border:1px solid var(--line);
+  border-radius:var(--rad-sm);
+  background: rgba(255,255,255,0.55);
+  backdrop-filter:blur(8px);
+  min-width:160px;
+  transition: transform .4s ease, border-color .4s ease;
+}
+.cover-stat:hover{ transform:translateX(-4px); border-color:var(--accent);}
+.cs-val{ font-family:var(--sans); font-weight:800; font-size:22px; letter-spacing:-0.032em; color:var(--accent);}
+.cs-lab{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:3px; font-weight:600;}
+
+/* ---------- Enhanced slide transition ---------- */
+section.slide{
+  opacity:0;
+  transform: translateY(16px);
+  transition: opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1);
+}
+section.slide.in{
+  opacity:1;
+  transform:none;
+}
+
+/* ---------- SVG charts ---------- */
+.chart-wrap{
+  position:relative;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  padding:24px;
+  background:rgba(255,255,255,0.45);
+  overflow:hidden;
+}
+.dark .chart-wrap{ background:rgba(255,255,255,0.03); border-color:#2e2924;}
+
+/* bar chart */
+.bar-chart{ display:flex; flex-direction:column; gap:10px; }
+.bc-row{ display:grid; grid-template-columns: 160px 1fr 48px; gap:12px; align-items:center;}
+.bc-label{ font-size:13.5px; font-weight:600; letter-spacing:-0.01em; }
+.bc-track{ background:rgba(0,0,0,0.06); border-radius:4px; height:10px; overflow:hidden; }
+.dark .bc-track{ background:rgba(255,255,255,0.07);}
+.bc-fill{ height:100%; border-radius:4px; width:0%; transition: width 1.4s cubic-bezier(.2,.7,.2,1); }
+.bc-fill.strong{ background:var(--ok);}
+.bc-fill.medium{ background:var(--gold);}
+.bc-fill.high{ background:var(--warn);}
+.bc-fill.cond{ background:var(--muted);}
+.bc-pct{ font-family:var(--mono); font-size:11.5px; font-weight:600; color:var(--muted); text-align:right;}
+
+/* donut chart */
+.donut-row{ display:flex; align-items:center; gap:36px; flex-wrap:wrap;}
+.donut-svg{ flex-shrink:0;}
+.donut-legend{ display:flex; flex-direction:column; gap:8px;}
+.dl-item{ display:flex; align-items:center; gap:10px; }
+.dl-dot{ width:12px; height:12px; border-radius:50%; flex-shrink:0;}
+.dl-name{ font-size:13.5px; font-weight:600; letter-spacing:-0.01em;}
+.dl-sub{ font-size:12px; color:var(--muted); font-family:var(--mono); margin-left:22px; letter-spacing:.08em;}
+
+/* waterfall / funnel */
+.funnel-wrap{ display:flex; flex-direction:column; gap:6px; margin-top:16px; }
+.frow{ display:grid; grid-template-columns:120px 1fr 80px; gap:12px; align-items:center;}
+.frow-lab{ font-size:13px; font-weight:600; letter-spacing:-0.01em;}
+.frow-bar-wrap{ position:relative; height:28px; display:flex; align-items:center;}
+.frow-bar{ height:100%; border-radius:4px; width:0%; transition: width 1.4s cubic-bezier(.2,.7,.2,1); display:flex; align-items:center; padding-left:10px; font-size:12px; font-weight:700; color:white; letter-spacing:-.01em;}
+.frow-val{ font-family:var(--mono); font-size:12px; font-weight:600; color:var(--muted); text-align:right;}
+
+/* Positioning matrix */
+.pos-matrix{
+  position:relative;
+  width:100%;
+  height:320px;
+  border:1px solid var(--line);
+  border-radius:var(--rad);
+  overflow:hidden;
+  background:rgba(255,255,255,0.4);
+}
+.dark .pos-matrix{ background:rgba(255,255,255,0.02); border-color:#2e2924;}
+.pm-axis-h{
+  position:absolute; top:50%; left:0; right:0;
+  height:1px; background:var(--line);
+}
+.pm-axis-v{
+  position:absolute; left:50%; top:0; bottom:0;
+  width:1px; background:var(--line);
+}
+.pm-label-x-l{ position:absolute; bottom:8px; left:14px; font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; font-weight:600;}
+.pm-label-x-r{ position:absolute; bottom:8px; right:14px; font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; font-weight:600;}
+.pm-label-y-t{ position:absolute; top:8px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; font-weight:600;}
+.pm-label-y-b{ position:absolute; bottom:28px; left:50%; transform:translateX(-50%); font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; font-weight:600;}
+.pm-dot{
+  position:absolute;
+  width:10px; height:10px; border-radius:50%;
+  background:var(--muted); border:1.5px solid white;
+  transform:translate(-50%,-50%);
+  cursor:default;
+  transition: transform .3s ease;
+}
+.pm-dot:hover{ transform:translate(-50%,-50%) scale(1.5);}
+.pm-dot.boss{ background:var(--accent); width:14px; height:14px; border:2px solid white;}
+.pm-dot-label{
+  position:absolute;
+  font-family:var(--mono); font-size:10px; font-weight:600; color:var(--ink-2);
+  white-space:nowrap; transform:translateX(-50%);
+  pointer-events:none;
+}
+.dark .pm-dot-label{ color:#cfc8b9;}
+
+/* Stagger fade-in for list items */
+.stagger-list > *{
+  opacity:0; transform:translateX(-12px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.in .stagger-list > *:nth-child(1){ opacity:1; transform:none; transition-delay:.05s;}
+.in .stagger-list > *:nth-child(2){ opacity:1; transform:none; transition-delay:.12s;}
+.in .stagger-list > *:nth-child(3){ opacity:1; transform:none; transition-delay:.19s;}
+.in .stagger-list > *:nth-child(4){ opacity:1; transform:none; transition-delay:.26s;}
+.in .stagger-list > *:nth-child(5){ opacity:1; transform:none; transition-delay:.33s;}
+.in .stagger-list > *:nth-child(6){ opacity:1; transform:none; transition-delay:.40s;}
+.in .stagger-list > *:nth-child(7){ opacity:1; transform:none; transition-delay:.47s;}
+.in .stagger-list > *:nth-child(8){ opacity:1; transform:none; transition-delay:.54s;}
+
+/* Count-up numbers */
+.countup{ display:inline-block; }
+
+/* Card pop-in */
+.card-pop{
+  opacity:0; transform:scale(.96) translateY(10px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.in .card-pop{ opacity:1; transform:none;}
+.in .card-pop:nth-child(1){ transition-delay:.04s;}
+.in .card-pop:nth-child(2){ transition-delay:.10s;}
+.in .card-pop:nth-child(3){ transition-delay:.16s;}
+.in .card-pop:nth-child(4){ transition-delay:.22s;}
+.in .card-pop:nth-child(5){ transition-delay:.28s;}
+.in .card-pop:nth-child(6){ transition-delay:.34s;}
+.in .card-pop:nth-child(7){ transition-delay:.40s;}
+.in .card-pop:nth-child(8){ transition-delay:.46s;}
+
+/* Pulse dot */
+@keyframes pulse{
+  0%,100%{ box-shadow:0 0 0 0 rgba(201,83,28,.45);}
+  50%{ box-shadow:0 0 0 8px rgba(201,83,28,0);}
+}
+.pulse{ animation: pulse 2.2s ease infinite;}
+
+/* Horizontal scroll reveal */
+.slide-in-left{ opacity:0; transform:translateX(-30px); transition: opacity .7s ease, transform .7s ease;}
+.in .slide-in-left{ opacity:1; transform:none;}
+.slide-in-right{ opacity:0; transform:translateX(30px); transition: opacity .7s ease, transform .7s ease;}
+.in .slide-in-right{ opacity:1; transform:none;}
+
+/* Thank You slide */
+.ty-slide{
+  background: var(--ink);
+  color:#F2EDE3;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+.ty-slide .ty-logo{
+  font-family:var(--sans); font-weight:800; font-size:clamp(18px,1.8vw,26px); letter-spacing:-0.02em; color:var(--accent);
+  margin-bottom:32px;
+}
+.ty-slide .ty-big{
+  font-size:clamp(56px,7vw,110px); font-weight:800; letter-spacing:-0.05em; line-height:1;
+  color:#F2EDE3;
+}
+.ty-slide .ty-big span{ color:var(--accent);}
+.ty-slide .ty-sub{
+  margin-top:28px; font-size:clamp(18px,1.6vw,24px); font-weight:500; letter-spacing:-0.018em;
+  color:#a89e8a; max-width:36ch; margin-left:auto; margin-right:auto; line-height:1.4;
+}
+.ty-contacts{
+  display:flex; gap:40px; justify-content:center; flex-wrap:wrap;
+  margin-top:44px;
+}
+.ty-contact{
+  display:flex; flex-direction:column; gap:6px;
+}
+.ty-contact .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:600;}
+.ty-contact .val{ font-size:16px; font-weight:600; letter-spacing:-0.012em; color:#F2EDE3;}
+.ty-tagline{
+  margin-top:56px; font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+  color:#5b5446; font-weight:500;
+}
+
+/* line-draw animation for SVG paths */
+@keyframes drawLine{ from{stroke-dashoffset:1000} to{stroke-dashoffset:0} }
+.draw-line{ stroke-dasharray:1000; stroke-dashoffset:1000;}
+.in .draw-line{ animation: drawLine 1.8s cubic-bezier(.2,.7,.2,1) .3s forwards;}
+
+/* number count-up via CSS trick */
+@keyframes fadeNum{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+.num-reveal{ opacity:0; animation: fadeNum .6s ease forwards;}
+.in .num-reveal{ animation-play-state:running;}
+
+/* Gradient border on hover for cards */
+.card-accent:hover{ border-color:var(--accent);}
+
+/* TAM/SAM/SOM bars */
+.tsm-chart{ display:flex; flex-direction:column; gap:14px; margin-top:16px;}
+.tsm-row{ display:grid; grid-template-columns:60px 1fr 120px; gap:14px; align-items:center;}
+.tsm-tag{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--muted);}
+.tsm-bar-bg{ background:rgba(0,0,0,.06); border-radius:6px; height:18px; overflow:hidden;}
+.dark .tsm-bar-bg{ background:rgba(255,255,255,.07);}
+.tsm-bar-fill{ height:100%; border-radius:6px; width:0%; transition: width 1.6s cubic-bezier(.2,.7,.2,1);}
+.tsm-val{ font-size:14px; font-weight:700; letter-spacing:-0.018em; color:var(--ink);}
+.dark .tsm-val{ color:#F2EDE3;}
+</style>
+</head>
+<body>
+
+<!-- ---------- HUD ---------- -->
+<div class="progress-track"><div class="progress-bar" id="bar"></div></div>
+<div class="hud">
+  <div class="brand"><b>BOSS</b> by Aayamik.ai</div>
+  <div class="meta" id="counter">01 / 16</div>
+</div>
+
+<nav class="nav-dots" id="dots"></nav>
+<div class="hint fade">
+  <span>scroll</span>
+  <span class="key">↓</span>
+  <span>or arrow keys to advance</span>
+</div>
+
+<!-- ---------- Deck ---------- -->
+<main class="deck" id="deck">
+
+<!-- =========================================
+     SLIDE 1 — COVER
+========================================= -->
+<section class="slide cover" data-tag="Cover" data-title="BOSS by Aayamik.ai">
+  <div class="slide-inner">
+    <div class="cover-metrics reveal" style="position:absolute;top:72px;right:6vw;display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+      <div class="cover-stat"><span class="cs-val">₹4.2T</span><span class="cs-lab">India Creative Market</span></div>
+      <div class="cover-stat"><span class="cs-val">17</span><span class="cs-lab">Workflow Stages Mapped</span></div>
+      <div class="cover-stat"><span class="cs-val">9</span><span class="cs-lab">Modules Designed</span></div>
+      <div class="cover-stat"><span class="cs-val">5–50</span><span class="cs-lab">Team Size · Target Segment</span></div>
+    </div>
+
+    <div class="eyebrow reveal d1">Business Operating System Suite</div>
+    <h1 class="reveal d2">BOSS<span class="sub">by Aayamik.ai</span></h1>
+    <div class="tag-line reveal d3">An AI-first <b>Brief-to-Billing OS</b> for creative businesses.</div>
+
+    <div class="strap reveal d4">
+      <span>Workflow Research</span>
+      <span>Market Study</span>
+      <span>Investor Lens</span>
+      <span>Developer Risk</span>
+      <span>MVP Direction</span>
+    </div>
+
+    <div class="footrow">
+      <div class="col reveal d5">Founders<b>Rohan Ghatge · Muskan Parmar</b></div>
+      <div class="col reveal d6">Stage<b>Concept Level</b></div>
+      <div class="col reveal d7">Tagline<b>One Platform. The Whole Business.</b></div>
+      <div class="col reveal d8">Date<b>May 2026</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================
+     SLIDE 2 — CORE THESIS
+========================================= -->
+<section class="slide bigquote dark" data-tag="01 · Thesis" data-title="Core Thesis">
+  <div class="slide-inner" style="position:relative; z-index:2;">
+    <div class="eyebrow reveal">Core Thesis</div>
+    <div class="q reveal d1">
+      Creative businesses don't need one more generic CRM. They need a connected <span class="hi">operating system</span> from brief to billing.
+    </div>
+
+    <div class="callout dark reveal d3">
+      <h4>Investor-safe position</h4>
+      <p>BOSS is <b>not</b> first-of-its-kind as agency management. Its stronger claim is: an AI-first Brief-to-Billing OS for creative businesses, built around creative briefs, scope protection, feedback intelligence and revenue leakage prevention.</p>
+    </div>
+
+    <div class="answers reveal d4">
+      <div><h4>Is the problem real?</h4><p>Yes. Agencies lose time and margin through scattered leads, weak briefs, unclear approvals, revision loops, scope creep and delayed billing.</p></div>
+      <div><h4>Is the category new?</h4><p>No. Agency management software exists. The differentiation must be workflow depth and AI-first brief-to-billing intelligence.</p></div>
+      <div><h4>Is the product possible?</h4><p>Yes, if built narrow first. Risky if developed as a full all-in-one platform from day one.</p></div>
+      <div><h4>Best wedge</h4><p>Scope protection and billing leakage control around deliverables and revisions.</p></div>
+    </div>
+  </div>
+  <div class="slide-num">02 — Thesis</div>
+  <div class="slide-tag">§ 1 · Executive Summary</div>
+</section>
+
+<!-- =========================================
+     SLIDE 3 — WORKFLOW
+========================================= -->
+<section class="slide" data-tag="02 · Workflow" data-title="The 17-Stage Workflow">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">The Creative Business Workflow</div>
+        <h2 class="reveal d1">Seventeen stages.<br/>One messy reality.</h2>
+      </div>
+      <div class="right reveal d2">
+        <p>The flow begins with lead generation and ends with reporting, billing, renewal and account growth. The core issue is not the absence of tools — it is that each stage is handled in a different tool or channel: WhatsApp, email, spreadsheets, Drive, project boards, design tools, ad dashboards and accounting software.</p>
+      </div>
+    </div>
+
+    <div class="wf-wrap reveal d3">
+      <div class="wf-rail" id="wfRail"></div>
+      <div class="wf-progress"><span id="wfBar"></span></div>
+      <div class="wf-detail">
+        <div>
+          <h4>Stage</h4>
+          <div class="num" id="wfNum">01</div>
+        </div>
+        <div>
+          <h4>Main work</h4>
+          <div class="ttl" id="wfTtl">Lead generation</div>
+          <p class="work" id="wfWork" style="margin-top:10px;">Capture inquiries from referral, website, social, paid ads, cold outreach, events and existing clients.</p>
+        </div>
+        <div>
+          <h4>Typical output</h4>
+          <div class="out" id="wfOut">Lead record in CRM / pipeline</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout reveal d4">
+      <h4>Key System Insight</h4>
+      <p>The workflow should not start with tasks. For creative businesses, the workflow should start with <b>approved client scope and deliverables</b>. Tasks are the internal execution layer under deliverables.</p>
+    </div>
+  </div>
+  <div class="slide-num">03 — Workflow</div>
+  <div class="slide-tag">§ 2 · Workflow Map</div>
+</section>
+
+<!-- =========================================
+     SLIDE 4 — ROLE MAP
+========================================= -->
+<section class="slide" data-tag="03 · Roles" data-title="Role Map">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Role Map Across the Workflow</div>
+        <h2 class="reveal d1">Same patterns,<br/>different titles.</h2>
+      </div>
+      <div class="right reveal d2"><p>Different businesses use different titles, but the work patterns are similar. The product should support <strong>role-based views</strong> rather than showing every user the same system.</p></div>
+    </div>
+
+    <div class="reveal d3">
+      <table>
+        <thead>
+          <tr><th style="width:18%">Function</th><th style="width:40%">Common Roles</th><th>Where they work in the flow</th></tr>
+        </thead>
+        <tbody>
+          <tr class="row-anim"><td class="td-name">Leadership</td><td class="muted">Founder · CEO · Managing Director · Business Head · COO · Department Heads</td><td>Revenue, major client relationships, go/no-go decisions, profitability, escalation and growth.</td></tr>
+          <tr class="row-anim"><td class="td-name">Business Development</td><td class="muted">BD Manager · Sales Executive · Growth Head · Partnerships Manager · Proposal Manager</td><td>Lead generation, qualification, discovery, proposal creation and closure.</td></tr>
+          <tr class="row-anim"><td class="td-name">Account Management</td><td class="muted">Client Servicing · Account Executive · Account Manager · Senior AM · Account Director · CSD</td><td>Client communication, brief intake, status updates, feedback collection, approvals and retention.</td></tr>
+          <tr class="row-anim"><td class="td-name">Strategy / Planning</td><td class="muted">Brand Strategist · Account Planner · Communication Strategist · Research Analyst · Digital Strategist · Media Planner</td><td>Research, positioning, campaign thought, audience insight, KPI framework and brief sharpening.</td></tr>
+          <tr class="row-anim"><td class="td-name">Creative</td><td class="muted">ECD · CD · ACD · Art Director · Copywriter · Content Writer · Visualizer · Designer · Scriptwriter</td><td>Creative concept, copy, visual route, campaign development, content, scripts and final direction.</td></tr>
+          <tr class="row-anim"><td class="td-name">Digital / Performance</td><td class="muted">Digital Manager · Performance Manager · Media Buyer · SEO · Social Media Manager · Community · Analytics</td><td>Campaign calendars, publishing, paid media, optimization, platform reporting and digital performance.</td></tr>
+          <tr class="row-anim"><td class="td-name">Production / Studio</td><td class="muted">Producer · Director · DOP · Photographer · Videographer · Editor · Motion Designer · Colorist · Sound · 3D/CGI/VFX</td><td>Film, photo, product render, editing, motion, post-production and final exports.</td></tr>
+          <tr class="row-anim"><td class="td-name">Project / Ops</td><td class="muted">Project Manager · Operations Manager · Resource Manager · Traffic Manager · QA/Studio Manager · Vendor Manager</td><td>Timeline, capacity, task movement, internal review, vendor coordination and quality control.</td></tr>
+          <tr class="row-anim"><td class="td-name">Finance / Commercial</td><td class="muted">Finance Manager · Accountant · Billing Executive · Commercial Manager · Collections · Vendor Payments</td><td>Costing, invoice triggers, collections, vendor bills, profitability and revenue leakage control.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">04 — Roles</div>
+  <div class="slide-tag">§ 3 · Role Map</div>
+</section>
+
+<!-- =========================================
+     SLIDE 5 — PAIN POINTS BY STAGE
+========================================= -->
+<section class="slide" data-tag="04 · Pain Points" data-title="Pain Points by Stage">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Pain Points by Workflow Stage</div>
+        <h2 class="reveal d1">The strongest pain<br/>isn't a missed deadline.</h2>
+      </div>
+      <div class="right reveal d2"><p>The strongest commercial pain is <strong>unbilled work, unclear approvals and lost margin</strong>. The table below explains why a connected operating system can be valuable.</p></div>
+    </div>
+
+    <div class="reveal d3">
+      <table>
+        <thead><tr><th style="width:18%">Stage</th><th style="width:45%">Pain Point</th><th>Business Impact</th></tr></thead>
+        <tbody>
+          <tr class="row-anim"><td class="td-name">Lead generation</td><td>Scattered leads, duplicate inquiries, no source tracking, missed follow-ups.</td><td class="muted">Revenue lost before the relationship begins.</td></tr>
+          <tr class="row-anim"><td class="td-name">Qualification</td><td>No standard qualification checklist, unclear budget, poor service fit.</td><td class="muted">Time wasted on low-quality leads and unpaid pitches.</td></tr>
+          <tr class="row-anim"><td class="td-name">Discovery</td><td>Unstructured meeting notes, missing decision-makers, unclear business objective.</td><td class="muted">Proposal and creative direction start with weak input.</td></tr>
+          <tr class="row-anim"><td class="td-name">Proposal</td><td>Manual deck creation, vague scope, inconsistent pricing, no version control.</td><td class="muted">Underpricing, disputes and slow closure.</td></tr>
+          <tr class="row-anim"><td class="td-name">Closure</td><td>Verbal approvals, weak SOW, payment terms not locked.</td><td class="muted">Projects start without commercial protection.</td></tr>
+          <tr class="row-anim"><td class="td-name">Onboarding</td><td>Missing assets, late platform access, no approval rules.</td><td class="muted">Execution delay and account frustration.</td></tr>
+          <tr class="row-anim"><td class="td-name">Briefing</td><td>Vague brief, assumptions, client language passed directly to creative team.</td><td class="muted">Rework, weak output and creative burnout.</td></tr>
+          <tr class="row-anim"><td class="td-name">Creative</td><td>Too many urgent tasks, subjective feedback, no idea archive.</td><td class="muted">Revision loops and lower creative quality.</td></tr>
+          <tr class="row-anim"><td class="td-name">Approval</td><td>Feedback scattered across WhatsApp / email / calls / PDFs, no approval lock.</td><td style="color:var(--accent); font-weight:600;">Confusion, rework and client disputes.</td></tr>
+          <tr class="row-anim"><td class="td-name">Production</td><td>Version chaos, wrong specs, vendor delays, extra adaptations.</td><td class="muted">Missed deadlines and margin loss.</td></tr>
+          <tr class="row-anim"><td class="td-name">Billing</td><td>Extra work not billed, invoices raised late, vendor costs unmapped.</td><td style="color:var(--accent); font-weight:700;">Direct revenue leakage and poor cash flow.</td></tr>
+          <tr class="row-anim"><td class="td-name">Renewal</td><td>No account growth plan, renewal reminders missed, case studies not captured.</td><td class="muted">Lower retention and missed upsell.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">05 — Pain Points</div>
+  <div class="slide-tag">§ 4 · Pain Map</div>
+</section>
+
+<!-- =========================================
+     SLIDE 6 — DEPARTMENT-WISE PAIN
+========================================= -->
+<section class="slide dark" data-tag="05 · By Department" data-title="Department-wise Pain">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Department-wise Pain Points</div>
+        <h2 class="reveal d1" style="color:#F4EFE3;">Eight functions.<br/>Eight different fires.</h2>
+      </div>
+      <div class="right reveal d2"><p>The pain isn't generic. Each department has a specific failure mode the product has to absorb without forcing them to behave like another department.</p></div>
+    </div>
+
+    <div class="grid g4 reveal d3">
+      <div class="card"><div class="kicker">Business Development</div><h4 style="margin-top:12px; color:#F4EFE3;">Lead → Closure</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Lead source tracking, follow-up discipline, proposal status, sales-to-delivery handover.</p></div>
+      <div class="card"><div class="kicker">Account Management</div><h4 style="margin-top:12px; color:#F4EFE3;">Brief → Approval</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Brief clarity, client communication, feedback consolidation, approval tracking, scope control.</p></div>
+      <div class="card"><div class="kicker">Strategy</div><h4 style="margin-top:12px; color:#F4EFE3;">Insight → KPI</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Research documentation, insight reuse, KPI alignment, strategy-to-creative continuity.</p></div>
+      <div class="card"><div class="kicker">Creative</div><h4 style="margin-top:12px; color:#F4EFE3;">Brief → Version</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Clear briefs, task prioritization, revision control, version clarity, internal approvals.</p></div>
+      <div class="card"><div class="kicker">Digital</div><h4 style="margin-top:12px; color:#F4EFE3;">Launch → Report</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Access management, campaign launch checklist, tracking, reporting, performance feedback.</p></div>
+      <div class="card"><div class="kicker">Production</div><h4 style="margin-top:12px; color:#F4EFE3;">Vendor → Export</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Vendor coordination, production estimates, shoot/post approvals, final export tracking.</p></div>
+      <div class="card"><div class="kicker">Project Management</div><h4 style="margin-top:12px; color:#F4EFE3;">Capacity → Risk</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Resource visibility, dependencies, workload, milestone status and delivery risk.</p></div>
+      <div class="card"><div class="kicker">Finance</div><h4 style="margin-top:12px; color:#F4EFE3;">Trigger → Cash</h4><p class="muted" style="font-size:14px; margin-top:10px; line-height:1.55;">Billing triggers, extra work capture, vendor cost mapping, collections, project profitability.</p></div>
+    </div>
+  </div>
+  <div class="slide-num">06 — Departments</div>
+  <div class="slide-tag">§ 4 · By Function</div>
+</section>
+
+<!-- =========================================
+     SLIDE 7 — MARKET LANDSCAPE
+========================================= -->
+<section class="slide" data-tag="06 · Market" data-title="Market Landscape">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Market Landscape</div>
+        <h2 class="reveal d1">Multiple categories.<br/>One whitespace.</h2>
+      </div>
+      <div class="right reveal d2"><p>The market contains multiple tool categories. This proves demand — but it also means BOSS must not be another generic tool. The clearest whitespace is the workflow logic that <strong>connects</strong> brief, scope, approvals, revisions and billing.</p></div>
+    </div>
+
+    <div class="reveal d3">
+      <table>
+        <thead><tr><th style="width:18%">Category</th><th style="width:42%">What It Solves</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr class="row-anim"><td class="td-name">CRM / Sales</td><td>Leads, contacts, pipelines, email follow-ups, quotes.</td><td class="mono" style="font-size:12.5px;">HubSpot · Pipedrive · Zoho · GoHighLevel</td></tr>
+          <tr class="row-anim"><td class="td-name">Project Management</td><td>Tasks, timelines, collaboration, due dates.</td><td class="mono" style="font-size:12.5px;">Asana · ClickUp · Monday · Teamwork</td></tr>
+          <tr class="row-anim"><td class="td-name">Agency / PSA</td><td>Projects, time, resources, budgets, invoicing, profitability.</td><td class="mono" style="font-size:12.5px;">Productive · Scoro · Workamajig · Accelo</td></tr>
+          <tr class="row-anim"><td class="td-name">Client Portal</td><td>Shared communication, files, approvals, invoices.</td><td class="mono" style="font-size:12.5px;">SuiteDash · Moxo · Clinked</td></tr>
+          <tr class="row-anim"><td class="td-name">Creative Proofing</td><td>Annotations on design, video, PDF and creative assets.</td><td class="mono" style="font-size:12.5px;">Filestage · Ziflow · MarkUp.io</td></tr>
+          <tr class="row-anim"><td class="td-name">Reporting</td><td>SEO / PPC / social dashboards and client reports.</td><td class="mono" style="font-size:12.5px;">AgencyAnalytics · Whatagraph · DashThis · Swydo</td></tr>
+          <tr class="row-anim"><td class="td-name">Finance / Admin</td><td>Contracts, proposals, invoices, accounting, payments.</td><td class="mono" style="font-size:12.5px;">Bonsai · FreshBooks · QuickBooks · Xero · Zoho Books</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">07 — Market</div>
+  <div class="slide-tag">§ 5 · Landscape</div>
+</section>
+
+<!-- =========================================
+     SLIDE 7B — MARKET SIZE (NEW)
+========================================= -->
+<section class="slide dark" data-tag="06b · Market Size" data-title="Market Size">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Market Opportunity</div>
+        <h2 class="reveal d1" style="color:#F2EDE3;">Large market.<br/>Underserved segment.</h2>
+      </div>
+      <div class="right reveal d2"><p>India's creative and agency services economy is growing rapidly. The SMB segment — 5 to 50 person teams — is the least served by existing enterprise tools yet has the highest pain density.</p></div>
+    </div>
+
+    <div class="grid g2 reveal d3" style="gap:32px; margin-top:8px;">
+      <div class="chart-wrap">
+        <div class="kicker" style="margin-bottom:18px;">Market size · TAM / SAM / SOM</div>
+        <div class="tsm-chart">
+          <div class="tsm-row">
+            <div class="tsm-tag">TAM</div>
+            <div class="tsm-bar-bg"><div class="tsm-bar-fill" style="background:var(--accent);" data-w="100%"></div></div>
+            <div class="tsm-val" style="color:#F2EDE3;">₹4.2T+ Global</div>
+          </div>
+          <div class="tsm-row">
+            <div class="tsm-tag">SAM</div>
+            <div class="tsm-bar-bg"><div class="tsm-bar-fill" style="background:var(--gold);" data-w="58%"></div></div>
+            <div class="tsm-val" style="color:#F2EDE3;">₹380Bn India</div>
+          </div>
+          <div class="tsm-row">
+            <div class="tsm-tag">SOM</div>
+            <div class="tsm-bar-bg"><div class="tsm-bar-fill" style="background:var(--ok);" data-w="22%"></div></div>
+            <div class="tsm-val" style="color:#F2EDE3;">₹28Bn SMB Tier</div>
+          </div>
+        </div>
+        <p style="margin-top:18px; font-size:13px; color:#a89e8a; line-height:1.6;">India has 800K+ registered creative and digital agencies. Roughly 75% are 5–50 person operations with no dedicated workflow management system beyond spreadsheets and WhatsApp.</p>
+      </div>
+
+      <div>
+        <div class="kicker" style="margin-bottom:14px; color:var(--accent);">Pain density by segment</div>
+        <div class="bar-chart stagger-list">
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Scope creep</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="92%"></div></div>
+            <div class="bc-pct">92%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Revision overruns</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="87%"></div></div>
+            <div class="bc-pct">87%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Billing leakage</div>
+            <div class="bc-track"><div class="bc-fill medium" data-w="78%"></div></div>
+            <div class="bc-pct">78%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Brief ambiguity</div>
+            <div class="bc-track"><div class="bc-fill medium" data-w="83%"></div></div>
+            <div class="bc-pct">83%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Tool fragmentation</div>
+            <div class="bc-track"><div class="bc-fill high" data-w="95%"></div></div>
+            <div class="bc-pct">95%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label" style="color:#F2EDE3;">Approval delays</div>
+            <div class="bc-track"><div class="bc-fill high" data-w="71%"></div></div>
+            <div class="bc-pct">71%</div>
+          </div>
+        </div>
+        <p style="margin-top:14px; font-size:12px; color:#6B655A; font-family:var(--mono); letter-spacing:.08em;">Source: Interviews + agency benchmarks · India SMB creative segment 2025–26</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">07b — Market Size</div>
+  <div class="slide-tag">§ 5b · Opportunity</div>
+</section>
+========================================= -->
+<section class="slide" data-tag="07 · Tool Analysis" data-title="Tool-by-Tool Summary">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Tool-by-Tool Summary</div>
+        <h2 class="reveal d1">What each one wins at.<br/>And where each one leaves a gap.</h2>
+      </div>
+      <div class="right reveal d2"><p>Each entry pairs the tool's stated strength with the gap that BOSS could fill — the orange line is the opening.</p></div>
+    </div>
+
+    <div class="tools-grid reveal d3">
+      <div class="tool"><div class="h"><div class="name">Productive</div><div class="cat">Agency / PSA</div></div><div class="usp">Agency &amp; consultancy platform for resources, projects and finances; strong budgeting and profitability focus.</div><div class="gap">Can feel heavy for smaller creative teams; less native to creative brief, idea and approval culture.</div></div>
+      <div class="tool"><div class="h"><div class="name">Scoro</div><div class="cat">Agency / PSA</div></div><div class="usp">Connects sales, delivery and financials; estimates scope, plans projects, tracks results and issues invoices.</div><div class="gap">Strong quote-to-cash, but less differentiated around creative brief intelligence and approval/revision leakage.</div></div>
+      <div class="tool"><div class="h"><div class="name">Workamajig</div><div class="cat">Agency / PSA</div></div><div class="usp">Purpose-built agency platform with CRM, project management and finance — first touch to final invoice.</div><div class="gap">Mature but can feel traditional/complex; opportunity for modern AI-first UX.</div></div>
+      <div class="tool"><div class="h"><div class="name">Adobe Workfront</div><div class="cat">Enterprise WM</div></div><div class="usp">Enterprise marketing work management; planning, review/approval and workflow visibility.</div><div class="gap">Enterprise-heavy and expensive for small/mid creative businesses.</div></div>
+      <div class="tool"><div class="h"><div class="name">Teamwork</div><div class="cat">Client PM</div></div><div class="usp">Client project management, time tracking, budgets and billable work.</div><div class="gap">Project delivery focused; less sharp around creative brief-to-billing logic.</div></div>
+      <div class="tool"><div class="h"><div class="name">Monday.com</div><div class="cat">Work OS</div></div><div class="usp">Configurable work OS with boards, workflows, automations, integrations and AI agents.</div><div class="gap">Highly flexible but generic; users must build agency logic themselves.</div></div>
+      <div class="tool"><div class="h"><div class="name">ClickUp</div><div class="cat">Work OS</div></div><div class="usp">Everything app for work with tasks, docs, goals and chat.</div><div class="gap">Feature-rich but broad; can become cluttered and not commercially agency-native.</div></div>
+      <div class="tool"><div class="h"><div class="name">Asana</div><div class="cat">Work OS</div></div><div class="usp">Marketing teams can standardize workflows from creative production to agency collaboration.</div><div class="gap">Strong execution clarity but lacks deep CRM, billing and profitability layers.</div></div>
+      <div class="tool"><div class="h"><div class="name">HubSpot</div><div class="cat">CRM</div></div><div class="usp">CRM unifies customer data and supports sales / marketing / service workflows.</div><div class="gap">Strong before closure; weak after client signs for creative production and billing leakage.</div></div>
+      <div class="tool"><div class="h"><div class="name">AgencyAnalytics</div><div class="cat">Reporting</div></div><div class="usp">Automated client reporting for SEO, PPC, social and marketing dashboards.</div><div class="gap">Reporting only; not a creative workflow or billing system.</div></div>
+      <div class="tool"><div class="h"><div class="name">Whatagraph</div><div class="cat">Reporting</div></div><div class="usp">AI-powered marketing intelligence for connecting channels and turning data into insights.</div><div class="gap">Strong reporting intelligence, not brief / scope / approval / billing operations.</div></div>
+      <div class="tool"><div class="h"><div class="name">DashThis · Swydo</div><div class="cat">Reporting</div></div><div class="usp">Automated marketing dashboards from 30+ tools; alerts and monitoring for KPIs.</div><div class="gap">Saves reporting time but does not manage creative delivery.</div></div>
+      <div class="tool"><div class="h"><div class="name">Lovable · Rocket · Replit</div><div class="cat">AI Builders</div></div><div class="usp">Generate apps from natural language; speed up MVP creation.</div><div class="gap">Good for prototypes, but cannot replace architecture, security, permissions and long-term engineering.</div></div>
+    </div>
+  </div>
+  <div class="slide-num">08 — Tools</div>
+  <div class="slide-tag">§ 5 · Tool Analysis</div>
+</section>
+
+<!-- =========================================
+     SLIDE 9 — SOLVED vs MISSING + WHITESPACE
+========================================= -->
+<section class="slide" data-tag="08 · Solved vs Missing" data-title="Solved vs Missing">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">What Existing Tools Solve vs What They Miss</div>
+        <h2 class="reveal d1">Plenty is solved.<br/>The connective tissue isn't.</h2>
+      </div>
+      <div class="right reveal d2"><p>The market handles tasks, CRM, reporting, profitability and portals well. What it misses is the <span class="hi" style="font-weight:700;">workflow logic</span> that ties them together for a creative business.</p></div>
+    </div>
+
+    <div class="solved-grid reveal d3">
+      <div class="solved-list">
+        <div class="kicker" style="color:var(--ok); margin-bottom:10px;">Solved well today</div>
+        <div class="item"><div class="ic">TASK</div><div><h5>Task management</h5><p>Asana, ClickUp, Monday and Teamwork provide strong task, timeline and collaboration systems.</p></div></div>
+        <div class="item"><div class="ic">CRM</div><div><h5>CRM and pipeline</h5><p>HubSpot, Zoho, Pipedrive and GoHighLevel handle leads, contacts and sales follow-ups.</p></div></div>
+        <div class="item"><div class="ic">RPT</div><div><h5>Reporting automation</h5><p>AgencyAnalytics, Whatagraph, DashThis and Swydo reduce manual marketing reporting.</p></div></div>
+        <div class="item"><div class="ic">PSA</div><div><h5>Time / resource / profitability</h5><p>Productive, Scoro and Workamajig connect resource planning, time, budgets and invoices.</p></div></div>
+        <div class="item"><div class="ic">PRT</div><div><h5>Client portal and sharing</h5><p>SuiteDash / Moxo-style systems help with client access, files and basic approvals.</p></div></div>
+      </div>
+      <div class="solved-list gap-list">
+        <div class="kicker" style="color:var(--accent-2); margin-bottom:10px;">Where the market falls short</div>
+        <div class="item"><div class="ic">BRF</div><div><h5>Briefing is not treated as the core object</h5><p>Creative work begins with a brief, not a task. Weak briefs cause rework and subjective feedback.</p></div></div>
+        <div class="item"><div class="ic">SCP</div><div><h5>Scope creep detection is weak</h5><p>Tools track tasks but often do not compare every request against approved scope and revision limits.</p></div></div>
+        <div class="item"><div class="ic">FBK</div><div><h5>Creative feedback remains scattered</h5><p>Client comments arrive through WhatsApp, email, calls, screenshots and PDFs; context gets lost.</p></div></div>
+        <div class="item"><div class="ic">BIL</div><div><h5>Creative execution &amp; finance are disconnected</h5><p>Extra deliverables or revisions may never become billable items.</p></div></div>
+        <div class="item"><div class="ic">RET</div><div><h5>Reports don't drive retention actions</h5><p>Reporting tools show numbers but rarely connect them to upsell, renewal or next strategic action.</p></div></div>
+        <div class="item"><div class="ic">SMB</div><div><h5>Small &amp; mid creative businesses are underserved</h5><p>Enterprise tools are heavy; generic tools are flexible but need custom setup; freelancer tools too light.</p></div></div>
+      </div>
+    </div>
+
+    <div class="whitespace reveal d4">
+      <div class="label">Whitespace · Missing workflow layer</div>
+      <div class="pipeline">
+        <span class="node">Client intent</span><span class="arrow">→</span>
+        <span class="node hi">AI brief</span><span class="arrow">→</span>
+        <span class="node">Approved scope</span><span class="arrow">→</span>
+        <span class="node">Deliverables</span><span class="arrow">→</span>
+        <span class="node">Feedback</span><span class="arrow">→</span>
+        <span class="node hi">Revision counter</span><span class="arrow">→</span>
+        <span class="node">Approval</span><span class="arrow">→</span>
+        <span class="node hi">Billing trigger</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">09 — Whitespace</div>
+  <div class="slide-tag">§ 6 · Solved vs Missing</div>
+</section>
+
+<!-- =========================================
+     SLIDE 10 — MODULE PRIORITY
+========================================= -->
+<section class="slide" data-tag="09 · Modules" data-title="Module Priority">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Opportunity for BOSS by Aayamik.ai</div>
+        <h2 class="reveal d1">Nine modules.<br/>Ranked by what to build first.</h2>
+      </div>
+      <div class="right reveal d2"><p>The product should protect the commercial spine of the business: what was promised, what was approved, what changed, what was delivered, what should be billed.</p></div>
+    </div>
+
+    <div class="modules reveal d3">
+      <div class="mod p-highest"><div class="bar"></div><span class="priority">Highest</span><h4>Scope OS</h4><p>Compare actual requests against approved scope and trigger change requests.</p></div>
+      <div class="mod p-high"><div class="bar"></div><span class="priority">High</span><h4>Brief OS</h4><p>Convert client notes into structured creative / digital / production briefs.</p></div>
+      <div class="mod p-high"><div class="bar"></div><span class="priority">High</span><h4>Work OS</h4><p>Create deliverables and tasks from approved scope.</p></div>
+      <div class="mod p-high"><div class="bar"></div><span class="priority">High</span><h4>Approval OS</h4><p>Collect feedback, manage versions, lock approvals and count revisions.</p></div>
+      <div class="mod p-high"><div class="bar"></div><span class="priority">High</span><h4>Billing OS</h4><p>Billing summaries, milestone triggers and extra-work billing notes.</p></div>
+      <div class="mod p-medium"><div class="bar"></div><span class="priority">Medium</span><h4>Lead OS</h4><p>Capture and qualify leads from multiple funnels; track source and follow-up.</p></div>
+      <div class="mod p-medium"><div class="bar"></div><span class="priority">Medium</span><h4>Proposal OS</h4><p>Convert solution, scope and pricing into a proposal / SOW.</p></div>
+      <div class="mod p-medium"><div class="bar"></div><span class="priority">Medium</span><h4>Reporting OS</h4><p>Work-completed reports first, performance reports later.</p></div>
+      <div class="mod p-late"><div class="bar"></div><span class="priority">Later · Phase 2</span><h4>Profitability OS</h4><p>Track estimate vs actual work, vendor cost and margin.</p></div>
+    </div>
+
+    <div class="callout reveal d4">
+      <h4>Core promise · Hero outcome · Core user · System logic</h4>
+      <p>Manage every client journey from brief to billing. Prevent unclear briefs, uncontrolled revisions and unbilled extra work. Built for founder-led creative, branding, social, digital, content or production businesses with <b>5–50 people</b>. Deliverable-first, not task-first. AI as workflow intelligence, not just content generation.</p>
+    </div>
+  </div>
+  <div class="slide-num">10 — Modules</div>
+  <div class="slide-tag">§ 7 · Opportunity</div>
+</section>
+
+<!-- =========================================
+     SLIDE 11 — INVESTOR SCORECARDS
+========================================= -->
+<section class="slide" data-tag="10 · Investor" data-title="Investor Analysis">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Investor Analysis</div>
+        <h2 class="reveal d1">Big problem.<br/>Crowded market.<br/>Sharp wedge required.</h2>
+      </div>
+      <div class="right reveal d2"><p>BOSS has potential if it proves that creative businesses have a repeated, painful and monetizable problem. The market is large, but competition is heavy. The product becomes fundable only if it shows a sharp wedge and measurable ROI.</p></div>
+    </div>
+
+    <div class="scores reveal d3">
+      <div class="score"><div class="lab">Market size</div><div class="val s-strong">Strong</div><div class="meter"><span class="strong" style="--w:88%"></span></div><div class="com">Large creative / services market and growing PSA / work management software adoption.</div></div>
+      <div class="score"><div class="lab">Pain intensity</div><div class="val s-strong">Strong</div><div class="meter"><span class="strong" style="--w:90%"></span></div><div class="com">Scope creep, approval delays and billing leakage directly affect money.</div></div>
+      <div class="score"><div class="lab">Differentiation</div><div class="val s-medium">Medium today</div><div class="meter"><span class="medium" style="--w:55%"></span></div><div class="com">Needs to avoid generic CRM / PM positioning and own brief-to-billing.</div></div>
+      <div class="score"><div class="lab">Competition risk</div><div class="val s-high">High</div><div class="meter"><span class="high" style="--w:85%"></span></div><div class="com">Many strong tools already exist in adjacent categories.</div></div>
+      <div class="score"><div class="lab">AI usefulness</div><div class="val s-strong">Strong</div><div class="meter"><span class="strong" style="--w:85%"></span></div><div class="com">AI can process messy notes, feedback and reports into structured actions.</div></div>
+      <div class="score"><div class="lab">MVP feasibility</div><div class="val s-strong">Good if narrow</div><div class="meter"><span class="strong" style="--w:78%"></span></div><div class="com">Focused MVP is possible; full suite from day one is risky.</div></div>
+      <div class="score"><div class="lab">Willingness to pay</div><div class="val s-medium">Medium</div><div class="meter"><span class="medium" style="--w:55%"></span></div><div class="com">Small agencies price-sensitive; mid-size teams are better early customers.</div></div>
+      <div class="score"><div class="lab">Fundability</div><div class="val s-cond">Conditional</div><div class="meter"><span class="high" style="--w:62%"></span></div><div class="com">Depends on traction, active usage, retention and billing leakage captured.</div></div>
+    </div>
+
+    <div class="callout reveal d4">
+      <h4>Investor verdict</h4>
+      <p>Build it, but build it narrow first. The fundable wedge is not agency management. The fundable wedge is <b>AI-first brief-to-billing with scope protection and revenue leakage prevention.</b></p>
+    </div>
+  </div>
+  <div class="slide-num">11 — Investor</div>
+  <div class="slide-tag">§ 8 · Investor Lens</div>
+</section>
+
+<!-- =========================================
+     SLIDE 11B — COMPETITIVE POSITIONING MATRIX (NEW)
+========================================= -->
+<section class="slide" data-tag="10b · Positioning Matrix" data-title="Competitive Positioning">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Competitive Positioning</div>
+        <h2 class="reveal d1">Where BOSS<br/>actually sits.</h2>
+      </div>
+      <div class="right reveal d2"><p>Mapped across two axes: vertical specificity (generic vs. creative-native) and workflow depth (task management vs. brief-to-billing). BOSS owns the upper-right quadrant — creative-native and end-to-end connected.</p></div>
+    </div>
+
+    <div class="grid g2 reveal d3" style="gap:28px; margin-top:8px;">
+      <div>
+        <div class="pos-matrix" id="posMatrix">
+          <div class="pm-axis-h"></div>
+          <div class="pm-axis-v"></div>
+          <div class="pm-label-x-l">Generic</div>
+          <div class="pm-label-x-r">Creative-Native</div>
+          <div class="pm-label-y-t">End-to-End</div>
+          <div class="pm-label-y-b">Task-Only</div>
+          <!-- competitors -->
+          <div class="pm-dot" style="left:20%;top:30%;" title="ClickUp"></div>
+          <div class="pm-dot-label" style="left:20%;top:38%;">ClickUp</div>
+          <div class="pm-dot" style="left:24%;top:26%;" title="Monday"></div>
+          <div class="pm-dot-label" style="left:24%;top:34%;">Monday</div>
+          <div class="pm-dot" style="left:18%;top:22%;" title="Asana"></div>
+          <div class="pm-dot-label" style="left:18%;top:30%;">Asana</div>
+          <div class="pm-dot" style="left:34%;top:15%;" title="HubSpot"></div>
+          <div class="pm-dot-label" style="left:34%;top:23%;">HubSpot</div>
+          <div class="pm-dot" style="left:60%;top:20%;" title="Scoro"></div>
+          <div class="pm-dot-label" style="left:60%;top:28%;">Scoro</div>
+          <div class="pm-dot" style="left:65%;top:16%;" title="Productive"></div>
+          <div class="pm-dot-label" style="left:65%;top:24%;">Productive</div>
+          <div class="pm-dot" style="left:72%;top:24%;" title="Workamajig"></div>
+          <div class="pm-dot-label" style="left:72%;top:32%;">Workamajig</div>
+          <div class="pm-dot" style="left:28%;top:72%;" title="Bonsai"></div>
+          <div class="pm-dot-label" style="left:28%;top:64%;">Bonsai</div>
+          <div class="pm-dot" style="left:20%;top:65%;" title="FreshBooks"></div>
+          <div class="pm-dot-label" style="left:20%;top:57%;">FreshBooks</div>
+          <!-- BOSS -->
+          <div class="pm-dot boss pulse" style="left:82%;top:10%;" title="BOSS by Aayamik.ai"></div>
+          <div class="pm-dot-label" style="left:82%;top:3%; font-size:11px; font-weight:800; color:var(--accent);">BOSS ★</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="kicker" style="margin-bottom:14px;">Investor score summary</div>
+        <div class="bar-chart" style="gap:12px;">
+          <div class="bc-row">
+            <div class="bc-label">Market size</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="88%"></div></div>
+            <div class="bc-pct">88%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Pain intensity</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="90%"></div></div>
+            <div class="bc-pct">90%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">AI usefulness</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="85%"></div></div>
+            <div class="bc-pct">85%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">MVP feasibility</div>
+            <div class="bc-track"><div class="bc-fill strong" data-w="78%"></div></div>
+            <div class="bc-pct">78%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Differentiation</div>
+            <div class="bc-track"><div class="bc-fill medium" data-w="55%"></div></div>
+            <div class="bc-pct">55%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Competition risk</div>
+            <div class="bc-track"><div class="bc-fill high" data-w="85%"></div></div>
+            <div class="bc-pct">85%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Willingness to pay</div>
+            <div class="bc-track"><div class="bc-fill medium" data-w="55%"></div></div>
+            <div class="bc-pct">55%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Fundability</div>
+            <div class="bc-track"><div class="bc-fill cond" data-w="62%"></div></div>
+            <div class="bc-pct">62%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">11b — Competitive</div>
+  <div class="slide-tag">§ 8b · Positioning Matrix</div>
+</section>
+========================================= -->
+<section class="slide dark" data-tag="11 · Developer Risk" data-title="Developer Risks &amp; Data Model">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Developer &amp; Product Risk</div>
+        <h2 class="reveal d1" style="color:#F2EDE3;">Technically possible.<br/>Easy to over-build.</h2>
+      </div>
+      <div class="right reveal d2"><p>The major risks are product scope, manual adoption, integrations, permissions, billing complexity and AI reliability.</p></div>
+    </div>
+
+    <div class="risks reveal d3">
+      <div class="r"><div class="lab">Risk · Too many modules</div><h4>Broad but shallow clone</h4><p>The product becomes a shallow imitation of CRM, PM, reporting and billing tools.<br/><br/><em>Mitigation —</em> start with brief, scope, approval, revision counter and billing summary.</p></div>
+      <div class="r"><div class="lab">Risk · Manual entry burden</div><h4>Teams revert to WhatsApp &amp; Drive</h4><p>Teams avoid BOSS because messaging and shared folders are faster.<br/><br/><em>Mitigation —</em> AI parsing, email / WhatsApp forwarding later, one-click scope flags, simple approvals.</p></div>
+      <div class="r"><div class="lab">Risk · Wrong data model</div><h4>Task-first instead of deliverable-first</h4><p>System treats tasks as primary, missing the commercial layer.<br/><br/><em>Mitigation —</em> model deliverables as the core object, with tasks below them.</p></div>
+      <div class="r"><div class="lab">Risk · Permission leakage</div><h4>Wrong eyes on wrong data</h4><p>Client sees internal margins or vendor sees client-only information.<br/><br/><em>Mitigation —</em> role-based access and audit logs from day one.</p></div>
+      <div class="r"><div class="lab">Risk · File &amp; version chaos</div><h4>Drive wins, BOSS loses</h4><p>Users continue using Drive because BOSS handles versions poorly.<br/><br/><em>Mitigation —</em> don't replace Drive initially; track links, versions, approvals and status.</p></div>
+      <div class="r"><div class="lab">Risk · AI errors</div><h4>AI mislabels work</h4><p>AI mislabels extra work or produces wrong brief assumptions.<br/><br/><em>Mitigation —</em> AI suggests; humans approve all scope and billing actions.</p></div>
+      <div class="r"><div class="lab">Risk · Integration overload</div><h4>Too many dependencies</h4><p>WhatsApp, Meta, Google, Zoho, Tally and Drive integrations slow development.<br/><br/><em>Mitigation —</em> start with manual input, links, exports; add integrations after validation.</p></div>
+      <div class="r"><div class="lab">Risk · Billing complexity</div><h4>Compliance becomes the product</h4><p>Full accounting slows product and increases compliance risk.<br/><br/><em>Mitigation —</em> create billing triggers and summaries first; integrate with accounting tools later.</p></div>
+    </div>
+
+    <div style="margin-top: 32px;" class="reveal d4">
+      <div class="kicker" style="margin-bottom:12px;">Recommended Core Data Model</div>
+      <h3 style="color:#F2EDE3; font-size:26px;">The most important object is the <span class="hi">Deliverable.</span></h3>
+      <p style="margin-top:10px; color:#a89e8a; font-size:15px; line-height:1.6;">Creative businesses approve and bill deliverables — posts, reels, logos, films, reports, pages, ads, design routes and adaptations. Tasks are execution items <strong style="color:#F2EDE3;">under</strong> deliverables.</p>
+
+      <div class="chain">
+        <span class="node">Organization</span><span class="arrow">→</span>
+        <span class="node">Client</span><span class="arrow">→</span>
+        <span class="node">Lead / Opportunity</span><span class="arrow">→</span>
+        <span class="node">Proposal / Scope</span><span class="arrow">→</span>
+        <span class="node">Project</span><span class="arrow">→</span>
+        <span class="node">Brief</span><span class="arrow">→</span>
+        <span class="node key">Deliverable</span><span class="arrow">→</span>
+        <span class="node">Task</span><span class="arrow">→</span>
+        <span class="node">Asset / Version</span><span class="arrow">→</span>
+        <span class="node">Feedback</span><span class="arrow">→</span>
+        <span class="node">Approval</span><span class="arrow">→</span>
+        <span class="node">Change Request</span><span class="arrow">→</span>
+        <span class="node">Billing Trigger</span><span class="arrow">→</span>
+        <span class="node">Invoice Ref</span>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">12 — Risk &amp; Model</div>
+  <div class="slide-tag">§ 9 · Developer Risk</div>
+</section>
+
+<!-- =========================================
+     SLIDE 13 — AI BUILDER LIMITATIONS
+========================================= -->
+<section class="slide" data-tag="12 · AI Builders" data-title="Vibe Coding Limitations">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Vibe Coding · AI Builder Limitations</div>
+        <h2 class="reveal d1">Great for prototypes.<br/>Not a substitute for engineering.</h2>
+      </div>
+      <div class="right reveal d2"><p>Claude Code, Lovable, Rocket.new and Replit can accelerate prototypes and MVPs — but a developer must review schema, auth, permissions, API keys, data isolation, backups, billing logic and deployment security before paid customers.</p></div>
+    </div>
+
+    <div class="reveal d3">
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>UI &amp; MVP speed</h5><p>Dashboards, forms, landing pages, basic client / project flows.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Looks good, runs shallow</h5><p>May create good-looking but shallow software.</p></div></div>
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>Code generation</h5><p>CRUD screens, components, database tables, simple workflows.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Architecture isn't optional</h5><p>Business rules need careful architecture and review.</p></div></div>
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>AI features</h5><p>Brief generator, feedback summarizer, proposal draft.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Or ChatGPT replaces you</h5><p>If disconnected from workflow data, users will replace it with ChatGPT.</p></div></div>
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>Backend setup</h5><p>Auth, database, simple APIs, deployments.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Multi-tenant is hard</h5><p>Multi-tenant security and permissions need technical review.</p></div></div>
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>Integrations</h5><p>Basic APIs and webhooks.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Complex APIs decay</h5><p>WhatsApp, Meta Ads, Tally / Zoho can be hard to maintain.</p></div></div>
+      <div class="builder-row"><div class="cell left"><div class="lab use">Useful for</div><h5>Scaling</h5><p>Private beta and controlled MVP.</p></div><div class="cell"><div class="lab lim">Limitation</div><h5>Refactor before scale</h5><p>Generated code may need refactor before serious SaaS scale.</p></div></div>
+    </div>
+
+    <div class="callout reveal d4">
+      <h4>Development warning</h4>
+      <p>A vibe-coded BOSS prototype can be valuable. But before paid customers, a developer must review database schema, authentication, permissions, API keys, data isolation, backups, billing logic and deployment security.</p>
+    </div>
+  </div>
+  <div class="slide-num">13 — Vibe Coding</div>
+  <div class="slide-tag">§ 10 · Builder Limits</div>
+</section>
+
+<!-- =========================================
+     SLIDE 14 — MVP + ROADMAP
+========================================= -->
+<section class="slide" data-tag="13 · MVP" data-title="MVP &amp; Roadmap">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Recommended MVP &amp; Roadmap</div>
+        <h2 class="reveal d1">Prove one painful workflow.<br/>Then add the rest.</h2>
+      </div>
+      <div class="right reveal d2"><p>The MVP should not attempt to replace HubSpot, ClickUp, AgencyAnalytics and Zoho Books at once. It should prove one painful workflow: managing approved scope through delivery and billing.</p></div>
+    </div>
+
+    <div class="reveal d3" style="margin-bottom:24px;">
+      <h3>MVP elements</h3>
+      <div class="grid g4" style="margin-top:16px;">
+        <div class="card"><h4>Client &amp; project setup</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Create client, project / retainer and team roles.</p></div>
+        <div class="card"><h4>Approved scope</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Define deliverables, formats, revision limit, timeline, billing basis.</p></div>
+        <div class="card"><h4>AI brief builder</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Convert messy client notes into structured brief fields.</p></div>
+        <div class="card"><h4>Deliverable tracker</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Each creative output with status, owner, due date and approval status.</p></div>
+        <div class="card"><h4>Client approval link</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Allow client feedback / approval without heavy portal complexity.</p></div>
+        <div class="card"><h4>Revision counter</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Count revision rounds against approved scope.</p></div>
+        <div class="card"><h4>Out-of-scope flag</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Flag extra formats, new routes or extra revisions.</p></div>
+        <div class="card"><h4>Change request + billing</h4><p class="muted" style="font-size:13.5px; margin-top:8px; line-height:1.55;">Turn extra work into a change request &amp; a billing summary.</p></div>
+      </div>
+    </div>
+
+    <div class="reveal d4">
+      <h3>Five phases</h3>
+      <div class="roadmap">
+        <div class="axis"></div>
+        <div class="roadmap-inner">
+          <div class="ph p-current"><div class="dot"></div><div class="num">Phase 01</div><div class="name">Prototype</div><div class="focus">Validate workflow and UX</div><ul><li>Scope setup</li><li>Brief builder</li><li>Deliverables</li><li>Approvals</li><li>Revision counter</li><li>Billing summary</li></ul></div>
+          <div class="ph"><div class="dot"></div><div class="num">Phase 02</div><div class="name">Private Beta</div><div class="focus">Use with 3–5 real creative businesses</div><ul><li>Role dashboards</li><li>Better comments</li><li>Internal approval</li><li>PDF exports</li><li>Email notifications</li></ul></div>
+          <div class="ph"><div class="dot"></div><div class="num">Phase 03</div><div class="name">Business Layer</div><div class="focus">Commercial control</div><ul><li>Retainer tracker</li><li>Vendor costs</li><li>Project profitability</li><li>Billing reminders</li></ul></div>
+          <div class="ph"><div class="dot"></div><div class="num">Phase 04</div><div class="name">Integrations</div><div class="focus">Reduce manual entry</div><ul><li>Google Drive</li><li>Gmail</li><li>WhatsApp Business</li><li>Zoho Books / Tally exports</li><li>Meta / Google reporting</li></ul></div>
+          <div class="ph"><div class="dot"></div><div class="num">Phase 05</div><div class="name">Suite Expansion</div><div class="focus">Full BOSS vision</div><ul><li>Lead OS</li><li>Proposal OS</li><li>Reporting OS</li><li>Renewal intelligence</li><li>Advanced analytics</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">14 — Roadmap</div>
+  <div class="slide-tag">§ 11 · MVP &amp; Roadmap</div>
+</section>
+
+<!-- =========================================
+     SLIDE 15 — STRATEGIC POSITIONING
+     (PRICING REMOVED · STILL NEEDS STUDY)
+========================================= -->
+<section class="slide" data-tag="14 · Positioning" data-title="Strategic Positioning">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Strategic Positioning</div>
+        <h2 class="reveal d1">Business protection<br/>for creative operations.</h2>
+      </div>
+      <div class="right reveal d2"><p>The sharpest message is not "agency CRM" or "agency PM" — it's protecting the commercial spine of a creative business.</p></div>
+    </div>
+
+    <div class="grid g2 reveal d3" style="gap:40px;">
+      <div>
+        <dl class="kv">
+          <dt>Product name</dt><dd>BOSS by Aayamik.ai</dd>
+          <dt>Full form</dt><dd>Business Operating System Suite</dd>
+          <dt>Audience</dt><dd>Creative businesses: marketing, advertising, branding, content, digital, design, production and studio teams.</dd>
+          <dt>Tagline</dt><dd class="big">One Platform. The Whole Business.</dd>
+          <dt>One-line</dt><dd>BOSS helps creative businesses manage the client journey from brief to billing with AI-powered scope protection, approvals and profitability visibility.</dd>
+          <dt>Core promise</dt><dd class="big">Never lose money because of unclear briefs, endless revisions or unbilled extra work.</dd>
+        </dl>
+      </div>
+      <div>
+        <div class="kicker" style="margin-bottom:14px;">Avoid saying</div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="avoid-chip">CRM for agencies</div>
+          <div class="avoid-chip">Project management for agencies</div>
+          <div class="avoid-chip">Another all-in-one productivity tool</div>
+        </div>
+
+        <div class="kicker" style="margin-top:28px; margin-bottom:10px; color:var(--muted);">Pricing</div>
+        <p style="font-size:14px; color:var(--muted); line-height:1.6; max-width:36ch;">Tier structure and pricing strategy still under study. To be defined after MVP validation, willingness-to-pay interviews and segment testing.</p>
+      </div>
+    </div>
+
+    <div class="reveal d4" style="margin-top:40px;">
+      <div class="kicker" style="margin-bottom:14px;">Differentiation pillars · what BOSS owns</div>
+      <div class="pillars">
+        <div class="pillar"><div class="num">01</div><h4>Deliverable-first data model</h4><p>The platform is built around what gets approved and billed — not around tasks.</p></div>
+        <div class="pillar"><div class="num">02</div><h4>AI-powered brief builder</h4><p>Converts messy client notes into structured creative, digital and production briefs.</p></div>
+        <div class="pillar"><div class="num">03</div><h4>Scope protection layer</h4><p>Revision counters and out-of-scope flags catch every extra request the moment it lands.</p></div>
+        <div class="pillar"><div class="num">04</div><h4>Revenue leakage prevention</h4><p>Change requests, milestone triggers and billing summaries convert hidden work into invoices.</p></div>
+        <div class="pillar"><div class="num">05</div><h4>Connected brief-to-billing</h4><p>One commercial spine from approved scope through delivery to invoice trigger — no breaks.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">15 — Positioning</div>
+  <div class="slide-tag">§ 12 · Strategic Positioning</div>
+</section>
+
+<!-- =========================================
+     SLIDE 16 — NEXT STEPS + SOURCES
+========================================= -->
+<section class="slide dark" data-tag="15 · Next" data-title="Next Steps">
+  <div class="slide-inner">
+    <div class="shead">
+      <div>
+        <div class="eyebrow reveal">Key Decisions &amp; Next Steps</div>
+        <h2 class="reveal d1" style="color:#F2EDE3;">Brief to Billing OS,<br/>before the full Suite.</h2>
+      </div>
+      <div class="right reveal d2"><p>Six moves to validate the wedge before expanding into the full Business Operating System Suite.</p></div>
+    </div>
+
+    <div class="steps reveal d3">
+      <div class="step"><div class="n">01</div><h4>Pick the first segment</h4><p>5–50 member creative, social, branding, digital, content or production businesses.</p></div>
+      <div class="step"><div class="n">02</div><h4>Validate the core pain</h4><p>20–30 interviews on scope creep, revision loops, billing leakage, approvals and tool stack.</p></div>
+      <div class="step"><div class="n">03</div><h4>Build one MVP workflow</h4><p>Monthly social media retainer or campaign / project workflow only.</p></div>
+      <div class="step"><div class="n">04</div><h4>Vibe-code with discipline</h4><p>Use AI builders for speed — but enforce a clean data model and developer review before paid beta.</p></div>
+      <div class="step"><div class="n">05</div><h4>Measure ROI early</h4><p>Extra work captured, time saved in approvals, faster billing, reduced revision confusion, weekly active usage.</p></div>
+      <div class="step"><div class="n">06</div><h4>Position narrow first</h4><p>Brief-to-Billing OS before expanding into the full Business Operating System Suite.</p></div>
+    </div>
+
+    <div class="callout dark reveal d4" style="margin-top:28px;">
+      <h4>Recommended first prototype use case</h4>
+      <p><b>Monthly Social Media Retainer:</b> define 12 posts, 4 reels, 8 stories, 2 revision rounds and 1 report; track deliverables, feedback, approvals, extra requests and billing summary.</p>
+    </div>
+
+    <div class="reveal d5" style="margin-top:32px;">
+      <div class="kicker" style="margin-bottom:14px;">Sources reviewed · Accessed May 17, 2026</div>
+      <div class="sources">
+        <div class="src"><span class="i">[1]</span><span class="t">Productive — Agency Management &amp; PSA</span><span class="u">productive.io</span></div>
+        <div class="src"><span class="i">[2]</span><span class="t">Scoro — PSA / Agency Mgmt</span><span class="u">scoro.com</span></div>
+        <div class="src"><span class="i">[3]</span><span class="t">Workamajig — Agency Platform</span><span class="u">workamajig.com</span></div>
+        <div class="src"><span class="i">[4]</span><span class="t">Adobe Workfront — Creative Ops</span><span class="u">business.adobe.com</span></div>
+        <div class="src"><span class="i">[5]</span><span class="t">monday.com — AI Work Platform</span><span class="u">monday.com</span></div>
+        <div class="src"><span class="i">[6]</span><span class="t">ClickUp — Work Platform</span><span class="u">clickup.com</span></div>
+        <div class="src"><span class="i">[7]</span><span class="t">Asana — Marketing &amp; Creative</span><span class="u">asana.com/teams/marketing</span></div>
+        <div class="src"><span class="i">[8]</span><span class="t">HubSpot — CRM</span><span class="u">hubspot.com/products/crm</span></div>
+        <div class="src"><span class="i">[9]</span><span class="t">AgencyAnalytics — Reporting</span><span class="u">agencyanalytics.com</span></div>
+        <div class="src"><span class="i">[10]</span><span class="t">Whatagraph — Marketing Intelligence</span><span class="u">whatagraph.com</span></div>
+        <div class="src"><span class="i">[11]</span><span class="t">DashThis — Marketing Reports</span><span class="u">dashthis.com</span></div>
+        <div class="src"><span class="i">[12]</span><span class="t">Swydo — Marketing Reporting</span><span class="u">swydo.com</span></div>
+        <div class="src"><span class="i">[13]</span><span class="t">Lovable — AI Development</span><span class="u">docs.lovable.dev</span></div>
+        <div class="src"><span class="i">[14]</span><span class="t">Rocket.new — AI App Builder</span><span class="u">rocket.new</span></div>
+        <div class="src"><span class="i">[15]</span><span class="t">Replit — Build with AI</span><span class="u">replit.com</span></div>
+        <div class="src"><span class="i">[16]</span><span class="t">Claude Code — Agentic Coding</span><span class="u">github.com/anthropics/claude-code</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;" class="cta-end reveal d6">
+      <div class="big">One Platform.<br/><span class="hi">The Whole Business.</span></div>
+    </div>
+  </div>
+  <div class="slide-num">16 — Next Steps</div>
+  <div class="slide-tag">§ 13 · Decisions · § 14 · Sources</div>
+</section>
+
+<!-- =========================================
+     SLIDE 17 — THANK YOU
+========================================= -->
+<section class="slide ty-slide dark" data-tag="Thank You" data-title="Thank You">
+  <div class="slide-inner" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+
+    <div class="ty-logo reveal">aayamik.ai</div>
+
+    <div class="ty-big reveal d1">
+      Thank<br/><span>You.</span>
+    </div>
+
+    <div class="ty-sub reveal d2">
+      Where human intelligence meets artificial intelligence.
+    </div>
+
+    <div class="ty-contacts reveal d3">
+      <div class="ty-contact">
+        <span class="lab">Founder</span>
+        <span class="val">Rohan Ghatge</span>
+      </div>
+      <div class="ty-contact">
+        <span class="lab">Co-Founder</span>
+        <span class="val">Muskan Parmar</span>
+      </div>
+      <div class="ty-contact">
+        <span class="lab">Email</span>
+        <span class="val">rohan@aayamik.ai</span>
+      </div>
+      <div class="ty-contact">
+        <span class="lab">Web</span>
+        <span class="val">aayamik.ai</span>
+      </div>
+      <div class="ty-contact">
+        <span class="lab">Based in</span>
+        <span class="val">Pune, India</span>
+      </div>
+    </div>
+
+    <div class="reveal d4" style="margin-top:40px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+      <div class="tag hot">BOSS</div>
+      <div class="tag">Brief to Billing OS</div>
+      <div class="tag">Concept Level · May 2026</div>
+      <div class="tag">Confidential</div>
+    </div>
+
+    <div class="ty-tagline reveal d5">One Platform. The Whole Business.</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- Workflow Data ---------- */
+const workflow = [
+  {n:"01",t:"Lead generation",w:"Capture inquiries from referral, website, social, paid ads, cold outreach, events and existing clients.",o:"Lead record in CRM / pipeline"},
+  {n:"02",t:"Lead qualification",w:"Check budget, seriousness, urgency, service fit, decision-maker and timeline.",o:"Qualified / Nurture / Reject"},
+  {n:"03",t:"Discovery",w:"Understand client business, objective, problem, audience, expected deliverables and budget.",o:"Discovery notes"},
+  {n:"04",t:"Internal evaluation",w:"Check feasibility, resources, delivery risk, commercial viability and profitability.",o:"Go / No-go and solution direction"},
+  {n:"05",t:"Proposal / pitch",w:"Create scope, strategy, creative direction, timeline and commercial estimate.",o:"Proposal deck · SOW · estimate"},
+  {n:"06",t:"Negotiation & closure",w:"Finalize deliverables, pricing, payment terms, contract and advance.",o:"Signed SOW / PO / advance invoice"},
+  {n:"07",t:"Client onboarding",w:"Collect brand assets, access, communication rules, approval process and folder structure.",o:"Client / project setup"},
+  {n:"08",t:"Brief creation",w:"Convert client input into a clear internal brief.",o:"Creative / digital / production brief"},
+  {n:"09",t:"Research & strategy",w:"Study brand, audience, market, competition, platforms and KPIs.",o:"Strategy direction"},
+  {n:"10",t:"Creative ideation",w:"Develop campaign routes, copy, scripts, visual routes, moodboards and content ideas.",o:"Creative routes"},
+  {n:"11",t:"Internal review",w:"Check strategy fit, quality, feasibility, specs and brand correctness.",o:"Internally approved work"},
+  {n:"12",t:"Client presentation",w:"Present ideas / assets and collect structured feedback.",o:"Selected route + revision notes"},
+  {n:"13",t:"Production / execution",w:"Create final designs, videos, content, ads, websites, print files or campaign assets.",o:"Final deliverables"},
+  {n:"14",t:"Launch / delivery",w:"Publish, release, deliver files, launch website or activate ads.",o:"Campaign / live deliverables"},
+  {n:"15",t:"Monitoring & reporting",w:"Track performance, work completed, learnings and next actions.",o:"Client report"},
+  {n:"16",t:"Billing & collection",w:"Raise invoice, track payment, settle vendor costs and monitor profitability.",o:"Invoice · receipt · profit view"},
+  {n:"17",t:"Renewal / upsell",w:"Use performance and relationship status to renew or expand work.",o:"Renewal / new proposal"}
+];
+
+const rail = document.getElementById('wfRail');
+workflow.forEach((s, idx)=>{
+  const el = document.createElement('div');
+  el.className = 'wf-step' + (idx===0?' active':'');
+  el.innerHTML = `<div class="n">${s.n}</div><div class="t">${s.t}</div>`;
+  el.addEventListener('mouseenter', ()=>activate(idx));
+  el.addEventListener('click', ()=>activate(idx));
+  rail.appendChild(el);
+});
+
+function activate(idx){
+  const s = workflow[idx];
+  document.getElementById('wfNum').textContent = s.n;
+  document.getElementById('wfTtl').textContent = s.t;
+  document.getElementById('wfWork').textContent = s.w;
+  document.getElementById('wfOut').textContent = s.o;
+  document.getElementById('wfBar').style.width = ((idx+1)/workflow.length*100) + '%';
+  document.querySelectorAll('.wf-step').forEach((n,i)=>n.classList.toggle('active', i===idx));
+}
+activate(0);
+
+/* auto-cycle workflow when in view */
+let wfTimer = null;
+const wfWrap = document.querySelector('.wf-wrap');
+const wfObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      let i = 0;
+      activate(i);
+      clearInterval(wfTimer);
+      wfTimer = setInterval(()=>{ i = (i+1) % workflow.length; activate(i); }, 1600);
+    } else {
+      clearInterval(wfTimer);
+    }
+  });
+},{threshold:0.45});
+wfObs.observe(wfWrap);
+
+/* ---------- Reveal observer ---------- */
+const revealObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ 
+      e.target.classList.add('in');
+      /* animate bar fills */
+      e.target.querySelectorAll('.bc-fill[data-w], .tsm-bar-fill[data-w], .frow-bar[data-w]').forEach(bar=>{
+        setTimeout(()=>{ bar.style.width = bar.dataset.w; }, 200);
+      });
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, section.slide').forEach(el => revealObs.observe(el));
+document.querySelectorAll('section.slide').forEach(el => revealObs.observe(el));
+
+/* ---------- HUD: progress + dot nav + counter ---------- */
+const deck = document.getElementById('deck');
+const slides = Array.from(document.querySelectorAll('section.slide'));
+const dotsWrap = document.getElementById('dots');
+slides.forEach((s,i)=>{
+  const b = document.createElement('button');
+  b.title = s.dataset.title || ('Slide ' + (i+1));
+  b.addEventListener('click', ()=> s.scrollIntoView({behavior:'smooth'}));
+  dotsWrap.appendChild(b);
+});
+const dots = Array.from(dotsWrap.querySelectorAll('button'));
+
+const bar = document.getElementById('bar');
+const counter = document.getElementById('counter');
+
+function pad(n){ return n<10?('0'+n):(''+n); }
+function updateProgress(){
+  const max = deck.scrollHeight - deck.clientHeight;
+  const p = Math.max(0, Math.min(1, deck.scrollTop / max));
+  bar.style.width = (p*100) + '%';
+
+  const idx = Math.round(deck.scrollTop / deck.clientHeight);
+  counter.textContent = pad(idx+1) + ' / ' + pad(slides.length);
+  dots.forEach((d,i)=>d.classList.toggle('active', i===idx));
+}
+deck.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+/* keyboard nav */
+window.addEventListener('keydown', (e)=>{
+  if(['ArrowDown','PageDown','ArrowRight',' '].includes(e.key)){
+    const idx = Math.round(deck.scrollTop / deck.clientHeight);
+    if(idx+1 < slides.length){ slides[idx+1].scrollIntoView({behavior:'smooth'}); }
+    e.preventDefault();
+  } else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){
+    const idx = Math.round(deck.scrollTop / deck.clientHeight);
+    if(idx-1 >= 0){ slides[idx-1].scrollIntoView({behavior:'smooth'}); }
+    e.preventDefault();
+  } else if(e.key==='Home'){
+    slides[0].scrollIntoView({behavior:'smooth'}); e.preventDefault();
+  } else if(e.key==='End'){
+    slides[slides.length-1].scrollIntoView({behavior:'smooth'}); e.preventDefault();
+  }
+});
+</script>
+</body>
+</html>
